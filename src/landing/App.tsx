@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Faq, Cta } from './components/Faq';
+import { Developers } from './components/Developers';
 import { Features } from './components/Features';
 import { Footer } from './components/Footer';
 import { Header, Ribbon } from './components/Header';
@@ -10,7 +11,7 @@ import { ToastProvider, useTapHaptics } from './components/ui';
 import { Wizard } from './components/Wizard';
 import { MotionConfig } from 'motion/react';
 
-const SECTIONS = ['connect', 'features', 'security', 'faq'];
+const SECTIONS = ['connect', 'features', 'security', 'faq', 'dev'];
 
 /** Появление блоков при скролле: помечаем `[data-reveal]`, когда блок входит в экран. */
 function useReveal() {
@@ -99,6 +100,7 @@ export function App() {
         <Features />
         <Security />
         <Faq />
+        <Developers />
         <Cta />
       </main>
       <Footer />

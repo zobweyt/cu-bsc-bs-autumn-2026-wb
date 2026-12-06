@@ -26,4 +26,5 @@ export const NAV = [
   { href: '#features', label: 'Возможности' },
   { href: '#security', label: 'Безопасность' },
   { href: '#faq', label: 'Вопросы' },
+  { href: '#dev', label: 'Разработчикам' },
 ] as const;
