@@ -8,6 +8,11 @@ React (только гостевые вьюхи в `src/ui/views/*.tsx`). Тол
 - Ресурсы: `src/mcp/resources.ts` (читает `dist/ui/*.html` с диска).
 - Стор: `src/store/{cart,orders,metrics,format,catalog}.ts`; данные: `src/store/data.json`.
 - Поиск по условиям и проверки ✓/✗: `src/store/catalog.ts`, тесты — `src/store/catalog.test.ts` (`bun test`).
-- Перед коммитом: `bun run check` (сборка UI + tsc + тесты).
+- Перед коммитом: `bun run check` (сборка UI и лендинга + tsc + тесты).
 - Граница MVP: `checkout` только передаёт корзину в оформление WB (имитация); оплату в чат не переносить.
 - Вьюхи: `src/ui/views/*.tsx` → `dist/ui/*.html` (`bun run build:ui`).
+- Лендинг: `src/landing/` → `dist/landing/` (`bun run build:landing`, пререндер React, CSS и JS вшиты в HTML);
+  сервер отдаёт его на `/`, `/mock-banner`, `/mock-push`, `/assets/*`. Маршрут `/mcp` при правках лендинга не трогать.
+- Инструкции подключения: `src/landing/data/assistants.ts`; команды и названия кнопок — только из официальной
+  документации, уровень сверки фиксируется в поле `verified`.
+- Официальный логотип Wildberries на лендинге не используется (текстовый знак в `components/ui.tsx`).

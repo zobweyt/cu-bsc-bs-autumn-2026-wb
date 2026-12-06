@@ -8,6 +8,39 @@ import { join } from 'node:path';
 
 const PORT = Number(process.env.PORT ?? 3000);
 
+// Лендинг «WB | MCP» (собирает `bun run build:landing` в dist/landing).
+// Отдаётся только на GET/HEAD и только по этим адресам: всё остальное,
+// включая /mcp и 404 на неизвестные пути, работает как раньше.
+const LANDING_PAGES: Record<string, string> = {
+  '/': 'index.html',
+  '/mock-banner': 'mock-banner.html',
+  '/mock-push': 'mock-push.html',
+};
+const ASSET_TYPES: Record<string, string> = {
+  png: 'image/png',
+  svg: 'image/svg+xml',
+  ico: 'image/x-icon',
+  webp: 'image/webp',
+};
+
+async function landingPage(file: string): Promise<Response | null> {
+  // readFile + join(process.cwd(), ...) — как в resources.ts: так Vercel видит
+  // файлы при трассировке и кладёт dist/landing в бандл функции.
+  const html = await readFile(join(process.cwd(), 'dist', 'landing', file), 'utf-8').catch(() => null);
+  if (html === null) return null;
+  return new Response(html, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate' },
+  });
+}
+
+async function landingAsset(file: string): Promise<Response | null> {
+  const type = ASSET_TYPES[file.slice(file.lastIndexOf('.') + 1)];
+  if (!type) return null;
+  const body = await readFile(join(process.cwd(), 'dist', 'landing', 'assets', file)).catch(() => null);
+  if (body === null) return null;
+  return new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=3600' } });
+}
+
 const CORS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
@@ -53,6 +86,19 @@ Bun.serve({
       if (png) return withCors(new Response(png, { headers: { 'Content-Type': 'image/png' } }));
     }
     if (url.pathname === '/mcp') return handleMcp(req);
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const path = url.pathname.length > 1 ? url.pathname.replace(/\/$/, '') : url.pathname;
+      const pageFile = LANDING_PAGES[path];
+      if (pageFile) {
+        const res = await landingPage(pageFile);
+        if (res) return res;
+      }
+      const asset = url.pathname.match(/^\/assets\/([a-z0-9_.-]+)$/i);
+      if (asset) {
+        const res = await landingAsset(asset[1]);
+        if (res) return res;
+      }
+    }
     // Сброс перед каждым интервью: корзина, заказы и метрики с нуля.
     // Работает, только если задан RESET_TOKEN (иначе 404 — эндпоинта как бы нет).
     if (url.pathname === '/reset' && req.method === 'POST') {

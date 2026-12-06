@@ -63,7 +63,7 @@ curl -X POST https://<деплой>/reset -H "Authorization: Bearer $RESET_TOKEN
 
 ## Структура (весь код в `src/`)
 
-- `src/server.ts` — точка входа (`Bun.serve`): `/mcp`, `/health`, `/reset`, `/screens/*.png`.
+- `src/server.ts` — точка входа (`Bun.serve`): `/mcp`, `/health`, `/reset`, `/screens/*.png`, лендинг (`/`).
 - `src/mcp/server.ts` — фабрика `createMcpServer()` и `instructions` для ассистента.
 - `src/mcp/resources.ts` — `ui://` ресурсы (HTML читается из `dist/ui/`).
 - `src/mcp/schemas.ts` — общие zod-схемы `structuredContent`.
@@ -72,6 +72,24 @@ curl -X POST https://<деплой>/reset -H "Authorization: Bearer $RESET_TOKEN
 - `src/ui/views/*.tsx` — экраны (React + `useApp`), `src/ui/shared.tsx` — общее.
 - `scripts/build-ui.ts` — сборка UI в `dist/ui/<view>.html` (вшита в `dev`/`start`/`build`).
 - `docs/screens/` — скриншоты сценария (README, слайды).
+- `src/landing/` — лендинг «WB | MCP» (React, отдельная сборка), см. ниже.
+
+## Лендинг
+
+Страница подключения каталога к ИИ-ассистентам. Отдаётся тем же сервером:
+`/` — лендинг, `/mock-banner` — макет баннера на главной WB, `/mock-push` — макет
+пуша, `/assets/*` — картинки. `/mcp` и остальные маршруты не затронуты.
+
+- `bun run build:landing` (`scripts/build-landing.tsx`) пререндерит React в
+  `dist/landing/index.html` с вшитыми CSS и JS; папку можно выложить и как
+  отдельный статический сайт.
+- `src/landing/config.ts` — адрес сервера, дисклеймер, навигация;
+  `data/assistants.ts` — инструкции по ассистентам (с пометкой, что сверено в
+  документации); `data/content.ts` — тексты разделов; `components/`, `styles/`,
+  `mocks/` — вёрстка.
+- Скриншоты для слайдов: запустить сервер и выполнить
+  `node scripts/landing-shots.cjs http://localhost:3000` — файлы лягут в
+  `landing-shots/`, заодно обновится `src/landing/public/og.png`.
 
 ## Ограничения прототипа
 

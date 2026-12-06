@@ -4,16 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun run build:ui && bun --watch src/server.ts",
-    "build": "bun run build:ui",
+    "dev": "bun run build && bun --watch src/server.ts",
+    "build": "bun run build:ui && bun run build:landing",
     "build:ui": "bun scripts/build-ui.ts",
-    "start": "bun run build:ui && bun src/server.ts",
-    "check": "bun run build:ui && bun check && bun test",
+    "build:landing": "bun scripts/build-landing.tsx",
+    "start": "bun run build && bun src/server.ts",
+    "check": "bun run build && bun check && bun test",
     "test": "bun test"
   },
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^2.0.3",
     "@modelcontextprotocol/sdk": "^1.26.0",
+    "lucide-react": "^1.88.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "^4"

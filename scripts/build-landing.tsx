@@ -1,0 +1,114 @@
+// Сборка лендинга «WB | MCP» в статическую папку dist/landing.
+// Запуск: `bun run build:landing` (вшит в dev/start/build).
+//
+// Результат можно отдавать и встроенным сервером (src/server.ts → `/`),
+// и как отдельный статический сайт: внутри только относительные пути.
+//   dist/landing/index.html        — лендинг: HTML отрисован заранее, CSS и JS заинлайнены
+//   dist/landing/mock-banner.html  — макет баннера на главной WB (для слайдов)
+//   dist/landing/mock-push.html    — макет пуш-уведомления (для слайдов)
+//   dist/landing/assets/*          — og.png, favicon, скриншоты прототипа
+import { cp, mkdir, readdir, rm } from 'node:fs/promises';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
+import { App } from '../src/landing/App';
+import { DESCRIPTION, SITE_URL, TITLE } from '../src/landing/config';
+import { MockBanner } from '../src/landing/mocks/banner';
+import { MockPush } from '../src/landing/mocks/push';
+
+const SRC = 'src/landing';
+const OUT = 'dist/landing';
+
+const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+async function bundle(entry: string): Promise<string> {
+  const b = await Bun.build({
+    entrypoints: [entry],
+    minify: true,
+    target: 'browser',
+    format: 'iife',
+    define: { 'process.env.NODE_ENV': '"production"' },
+  });
+  if (!b.success) {
+    console.error(b.logs);
+    process.exit(1);
+  }
+  return b.outputs[0].text();
+}
+
+/** Собирает и минифицирует CSS-файл (вместе с его @import). */
+async function css(entry: string): Promise<string> {
+  const b = await Bun.build({ entrypoints: [entry], minify: true });
+  if (!b.success) {
+    console.error(b.logs);
+    process.exit(1);
+  }
+  const out = b.outputs.find((o) => o.path.endsWith('.css')) ?? b.outputs[0];
+  return (await out.text()).trim();
+}
+
+const shell = await Bun.file(`${SRC}/shell.html`).text();
+
+function page(opts: { title: string; description: string; css: string; body: string; head?: string; bodyAttrs?: string }): string {
+  // Функции-заменители: в подставляемом тексте `$&` и `$1` не должны срабатывать.
+  return shell
+    .replace(/<!--TITLE-->/g, () => escapeAttr(opts.title))
+    .replace(/<!--DESCRIPTION-->/g, () => escapeAttr(opts.description))
+    .replace(/<!--SITE_URL-->/g, () => SITE_URL)
+    .replace('<!--HEAD-->', () => opts.head ?? '')
+    .replace('<!--CSS-->', () => opts.css)
+    .replace('<!--BODY_ATTRS-->', () => opts.bodyAttrs ?? '')
+    .replace('<!--BODY-->', () => opts.body);
+}
+
+await rm(OUT, { recursive: true, force: true });
+await mkdir(`${OUT}/assets`, { recursive: true });
+
+// Статика: свои файлы лендинга + скриншоты прототипа (общие с README).
+await cp(`${SRC}/public`, `${OUT}/assets`, { recursive: true });
+for (const f of await readdir('docs/screens')) {
+  if (f.endsWith('.png')) await cp(`docs/screens/${f}`, `${OUT}/assets/${f}`);
+}
+
+// ── Лендинг ────────────────────────────────────────────────────────────────
+const landingCss = await css(`${SRC}/styles/landing.css`);
+// HTML вставляется в документ как есть, поэтому `</script` и `<!--` внутри
+// бандла экранируем — как в scripts/build-ui.ts.
+const landingJs = (await bundle(`${SRC}/client.tsx`)).replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
+const appHtml = renderToString(<App />);
+
+// До загрузки бандла помечаем <html class="js">: скрытые до скролла блоки
+// появятся анимацией. Если скрипт так и не запустился — показываем всё через 4 с.
+const bootScript =
+  "<script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('reveal-all')},4000)</script>";
+
+await Bun.write(
+  `${OUT}/index.html`,
+  page({
+    title: TITLE,
+    description: DESCRIPTION,
+    css: landingCss,
+    head: bootScript,
+    body: `<div id="root">${appHtml}</div>\n<script>${landingJs}</script>`,
+  }),
+);
+
+// ── Макеты для презентации ─────────────────────────────────────────────────
+const mocksCss = await css(`${SRC}/styles/mocks.css`);
+const mocks = [
+  { file: 'mock-banner.html', title: 'Макет баннера на главной WB — WB | MCP', node: <MockBanner /> },
+  { file: 'mock-push.html', title: 'Макет пуш-уведомления WB — WB | MCP', node: <MockPush /> },
+];
+for (const m of mocks) {
+  await Bun.write(
+    `${OUT}/${m.file}`,
+    page({
+      title: m.title,
+      description: 'Макет для презентации проекта. Не является официальным материалом Wildberries.',
+      css: mocksCss,
+      body: renderToStaticMarkup(m.node),
+      bodyAttrs: ' class="mockpage"',
+    }),
+  );
+}
+
+const size = (await Bun.file(`${OUT}/index.html`).arrayBuffer()).byteLength;
+console.log(`landing built: ${OUT}/ (index.html ${(size / 1024).toFixed(0)} KB)`);
