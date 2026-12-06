@@ -8,7 +8,7 @@
     "build": "bun run build:ui",
     "build:ui": "bun scripts/build-ui.ts",
     "start": "bun run build:ui && bun src/server.ts",
-    "check": "bun run build:ui && tsc --noEmit && bun test",
+    "check": "bun run build:ui && bun check && bun test",
     "test": "bun test"
   },
   "dependencies": {
@@ -22,7 +22,6 @@
     "@types/bun": "latest",
     "@types/node": "^20",
     "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "typescript": "^5"
+    "@types/react-dom": "^19"
   }
 }
