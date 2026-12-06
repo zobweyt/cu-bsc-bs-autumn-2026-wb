@@ -36,21 +36,46 @@ export function Security() {
           </ul>
         </div>
 
+        {/* Ограничения беты — в виде кассового чека: позиция, что с ней сейчас, и итог 0 ₽. */}
         <div className="limits" id="limits" data-reveal="">
-          <div className="limits__head">
-            <span className="limits__icon" aria-hidden="true">
-              <LuFlaskConical />
+          <div className="limits__copy">
+            <span className="limits__tag">
+              <LuFlaskConical aria-hidden="true" />
+              Бета
             </span>
-            <div>
-              <h3 className="limits__title">Ограничения беты</h3>
-              <p className="limits__lead">Говорим честно, чего пока нет.</p>
-            </div>
+            <h3 className="limits__title">Что пока не по-настоящему</h3>
+            <p className="limits__lead">
+              Прототип работает на тестовых данных. Выписали ограничения отдельным чеком — чтобы не искать их мелким
+              шрифтом.
+            </p>
           </div>
-          <ul className="limits__list">
-            {LIMITS.map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
+
+          <div className="receipt" role="group" aria-label="Ограничения беты">
+            <p className="receipt__shop">WB · MCP</p>
+            <p className="receipt__meta">
+              <span>Чек беты</span>
+              <span>№ 000001</span>
+            </p>
+            <dl className="receipt__rows">
+              {LIMITS.map((l, i) => (
+                <div className="receipt__row" key={l.item} style={{ '--i': i } as CSSProperties}>
+                  <dt>
+                    <span>{l.item}</span>
+                  </dt>
+                  <dd>{l.value}</dd>
+                  <p className="receipt__note">{l.note}</p>
+                </div>
+              ))}
+            </dl>
+            <p className="receipt__total">
+              <span>Итого к оплате</span>
+              <b>0&nbsp;₽</b>
+            </p>
+            <p className="receipt__thanks">Деньги не списываются · спасибо, что тестируете</p>
+            <span className="receipt__stamp" aria-hidden="true">
+              тест
+            </span>
+          </div>
         </div>
       </div>
     </section>

@@ -2572,82 +2572,6 @@ svg.lucide {
   }
 }
 
-.limits {
-  margin-top: 16px;
-  padding: 24px;
-  border-radius: var(--r-lg);
-  background: var(--card);
-  border: 1.5px dashed #d6c8ee;
-}
-
-.limits__head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-
-.limits__icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 50px;
-  height: 50px;
-  border-radius: 16px;
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-}
-
-.limits__icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.limits__title {
-  font-size: clamp(1.375rem, 1vw + 1.1rem, 1.75rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-}
-
-.limits__lead {
-  font-size: 15.5px;
-  color: var(--muted);
-}
-
-.limits__list {
-  display: grid;
-  gap: 12px 32px;
-}
-
-.limits__list li {
-  position: relative;
-  padding-left: 22px;
-  font-size: 16.5px;
-  color: var(--ink-2);
-  text-wrap: pretty;
-}
-
-.limits__list li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 0.62em;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--grad-diag);
-}
-
-@media (min-width: 860px) {
-  .limits {
-    margin-top: 20px;
-    padding: 32px;
-  }
-  .limits__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 
 /* ── FAQ ───────────────────────────────────────────────────────────────── */
 
@@ -4354,5 +4278,240 @@ html.js .chat__answer.is-on .chat__text:not(.is-hidden) .chat__w {
     opacity: 0;
     filter: blur(5px);
     transform: translateY(4px);
+  }
+}
+
+/* ═══ Ограничения беты — кассовый чек ═══ */
+.limits {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+  margin-top: 20px;
+  padding: clamp(24px, 4vw, 48px);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(60% 90% at 100% 0%, rgba(237, 60, 202, 0.1), transparent 70%),
+    radial-gradient(50% 80% at 0% 100%, rgba(131, 6, 247, 0.1), transparent 70%),
+    var(--soft);
+  overflow: hidden;
+}
+
+.limits__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px 6px 10px;
+  border-radius: var(--pill);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.limits__tag svg {
+  width: 16px;
+  height: 16px;
+}
+
+.limits__title {
+  margin-top: 14px;
+  font-size: clamp(1.6rem, 2vw + 1rem, 2.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.limits__lead {
+  margin-top: 12px;
+  max-width: 44ch;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.receipt {
+  --paper: #fffdf8;
+  position: relative;
+  justify-self: center;
+  width: min(100%, 440px);
+  padding: 26px 24px 34px;
+  background: var(--paper);
+  color: #2a2433;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.45;
+  rotate: 1.6deg;
+  filter: drop-shadow(0 18px 30px rgba(43, 10, 78, 0.18));
+  /* рваный нижний край чека */
+  --tooth: 14px;
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    linear-gradient(#000 0 0) top / 100% 50.5% no-repeat;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    linear-gradient(#000 0 0) top / 100% 50.5% no-repeat;
+  transition: rotate 0.6s var(--bounce);
+}
+
+.receipt:hover {
+  rotate: -0.6deg;
+}
+
+.receipt__shop {
+  font-family: var(--font);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.receipt__meta,
+.receipt__total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.receipt__meta {
+  margin-top: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed #cfc6dc;
+  font-size: 12.5px;
+  color: #7d758c;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.receipt__rows {
+  margin: 0;
+  padding: 6px 0;
+}
+
+.receipt__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+  padding: 9px 0;
+}
+
+.receipt__row dt {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  font-weight: 600;
+}
+
+/* отточие между позицией и значением */
+.receipt__row dt::after {
+  content: '';
+  flex: 1;
+  min-width: 14px;
+  margin-left: 8px;
+  border-bottom: 2px dotted #cfc6dc;
+  translate: 0 -3px;
+}
+
+.receipt__row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--violet-deep);
+  text-align: right;
+}
+
+.receipt__note {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #7d758c;
+}
+
+.receipt__total {
+  align-items: baseline;
+  padding-top: 14px;
+  border-top: 1.5px dashed #cfc6dc;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__total b {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.receipt__thanks {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: #7d758c;
+  text-align: center;
+}
+
+.receipt__stamp {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  padding: 2px 10px;
+  border: 2.5px solid currentColor;
+  border-radius: 8px;
+  color: rgba(214, 31, 105, 0.72);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  rotate: 12deg;
+  pointer-events: none;
+}
+
+/* Чек «печатается»: строки появляются по очереди, штамп шлёпается последним */
+html.js .limits[data-reveal] .receipt__row {
+  opacity: 0;
+  translate: 0 -8px;
+  transition:
+    opacity 0.4s ease,
+    translate 0.5s var(--bounce);
+  transition-delay: calc(var(--i) * 110ms + 250ms);
+}
+
+html.js .limits[data-reveal='in'] .receipt__row {
+  opacity: 1;
+  translate: 0 0;
+}
+
+html.js .limits[data-reveal] .receipt__stamp {
+  opacity: 0;
+  scale: 2.2;
+  transition:
+    opacity 0.2s ease 1s,
+    scale 0.45s var(--bounce) 1s;
+}
+
+html.js .limits[data-reveal='in'] .receipt__stamp {
+  opacity: 1;
+  scale: 1;
+}
+
+html.js.reveal-all .limits .receipt__row,
+html.js.reveal-all .limits .receipt__stamp {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+@media (min-width: 860px) {
+  .limits {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    gap: 48px;
+  }
+}
+
+@media (max-width: 479px) {
+  .receipt {
+    padding-inline: 18px;
+    font-size: 13px;
+    rotate: 0.8deg;
   }
 }
