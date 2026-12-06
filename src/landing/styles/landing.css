@@ -4226,7 +4226,7 @@ kbd,
 
 /* Блок кода: «Копировать» — без подложки и без эффекта наведения, по краям кода */
 .code__bar {
-  padding: 16px 16px 2px;
+  padding: 12px 16px 2px;
 }
 
 .code__bar .copybtn {
@@ -4646,4 +4646,53 @@ html.js.reveal-all .limits .receipt__stamp {
 
 .wordmark__bar {
   height: 24px;
+}
+
+/* Иконки не сжимаются во флекс-строках */
+svg,
+.logo,
+[class*='__icon'],
+[class*='__num'] {
+  flex-shrink: 0;
+}
+
+/* Знак: «MCP» скромнее, разделитель тоньше и дальше от букв */
+.wordmark {
+  gap: 15px;
+}
+
+.wordmark__mcp {
+  font-size: 20px;
+}
+
+.wordmark__bar {
+  width: 1px;
+  height: 18px;
+  background: #ddd6e8;
+}
+
+.wordmark--white .wordmark__bar {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Степпер: пройденные шаги складываются в стопку кружков перед текущим */
+.stepper__item.is-done {
+  flex: 0 0 auto;
+}
+
+.stepper__item.is-done::after {
+  display: none;
+}
+
+.stepper__item.is-done .stepper__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stepper__item.is-done > .stepper__btn {
+  gap: 0;
 }

@@ -593,3 +593,8 @@ img { max-width: 100%; }
 /* Курсор и выделение: над текстом — стрелка, кнопки не выделяются */
 body { cursor: default; }
 button, a, summary { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+/* Иконки не сжимаются во флекс-строках */
+svg {
+  flex-shrink: 0;
+}
