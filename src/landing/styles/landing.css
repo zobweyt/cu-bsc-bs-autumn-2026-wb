@@ -4295,3 +4295,42 @@ kbd,
     font-size: 14.5px;
   }
 }
+
+/* Блок кода: «Копировать» — без подложки и без эффекта наведения, по краям кода */
+.code__bar {
+  padding: 14px 16px 2px;
+}
+
+.code__bar .copybtn {
+  min-height: 0;
+  padding: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.7);
+  transform: none;
+}
+
+.code__bar .copybtn:hover {
+  background: none;
+  color: rgba(255, 255, 255, 0.7);
+  transform: none;
+}
+
+.code__bar .copybtn.is-done {
+  color: #7deda9;
+}
+
+.code__label {
+  line-height: 1.2;
+}
+
+.code__pre {
+  padding-top: 10px;
+}
+
+@media (max-width: 479px) {
+  .code__bar .copybtn {
+    padding: 0;
+  }
+}

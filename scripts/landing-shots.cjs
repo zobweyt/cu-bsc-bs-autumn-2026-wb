@@ -123,21 +123,51 @@ async function main() {
     await ctx.close();
   }
 
-  // og-картинка: hero в окне 1200×630, без ленты и шапки
+  // og-картинка 1200×630: отдельная композиция — вордмарк, заголовок, адрес и окно чата с лендинга.
   if (want('og')) {
-    const { ctx, page } = await open('/', { width: 1200, height: 630 }, 1);
-    await page.addStyleTag({
-      content: `.ribbon,.header,.skip{display:none!important}
-        .hero{padding:0!important}.hero .container{width:100%!important}
-        .hero__card{border-radius:0!important;min-height:630px;padding:44px 52px!important;display:grid;align-items:center}
-        .hero__grid{gap:44px!important}.hero__title{font-size:66px!important}.hero__lead{font-size:19px!important}
-        .hero__actions,.eyebrow{display:none!important}.urlfield{margin-top:22px!important}.hero__badges{margin-top:18px!important}
-        .chat__input{display:none!important}.orb{animation:none!important}`,
-    });
+    const { ctx, page } = await open('/', { width: 1440, height: 1000 }, 2);
+    await page.addStyleTag({ content: '.hero__card{zoom:1!important}.hero__visual{transform:none!important}' });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(1900);
-    await page.screenshot({ path: 'src/landing/public/og.png', clip: { x: 0, y: 0, width: 1200, height: 630 } });
+    await page.waitForTimeout(5600);
+    const chat = (await page.locator('.chat').screenshot({ omitBackground: true })).toString('base64');
     await ctx.close();
+
+    const og = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+    await og.setContent(`<!doctype html><html lang="ru"><head><meta charset="utf-8">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=JetBrains+Mono:wght@500;600&display=swap">
+      <style>
+        *{box-sizing:border-box;margin:0}
+        body{width:1200px;height:630px;overflow:hidden;position:relative;color:#fff;font-family:'Google Sans',system-ui,sans-serif;
+          background:radial-gradient(90% 80% at 0% 0%,#f55ad2 0%,rgba(245,90,210,0) 60%),radial-gradient(80% 110% at 100% 100%,#5a0be0 0%,rgba(90,11,224,0) 62%),linear-gradient(118deg,#ed3cca 0%,#c927dd 38%,#9a10f0 72%,#7a08f5 100%)}
+        .orb{position:absolute;border-radius:50%}
+        .s{background:radial-gradient(circle at 32% 28%,#ffd9f6 0%,#f472d6 28%,#b21fe6 62%,#5a0bd0 100%);box-shadow:0 30px 60px rgba(60,6,130,.35)}
+        .g{background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.75),rgba(255,255,255,.12) 55%,rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.4)}
+        .ring{border:1.5px solid rgba(255,255,255,.22)}
+        .copy{position:absolute;left:64px;top:60px;width:560px;height:510px;display:flex;flex-direction:column}
+        .mark{display:flex;align-items:center;gap:16px;font-size:44px;font-weight:700;letter-spacing:-.03em}
+        .mark i{width:2px;height:36px;background:rgba(255,255,255,.45);border-radius:2px}
+        .mark b{font:600 30px 'JetBrains Mono',monospace;letter-spacing:.04em;color:rgba(255,255,255,.92)}
+        h1{margin-top:auto;font-size:76px;line-height:1;font-weight:700;letter-spacing:-.035em}
+        p{margin-top:22px;font-size:25px;line-height:1.35;color:rgba(255,255,255,.9);max-width:520px}
+        .url{margin-top:30px;margin-bottom:6px;align-self:flex-start;padding:15px 24px;border-radius:18px;background:#fff;color:#1f1a2b;
+          font:600 23px 'JetBrains Mono',monospace;box-shadow:0 18px 44px rgba(46,8,104,.35)}
+        .shot{position:absolute;left:668px;top:54px;width:600px;border-radius:30px;box-shadow:0 40px 90px rgba(46,8,104,.5);transform:rotate(2.2deg);transform-origin:0 0}
+      </style></head><body>
+      <span class="orb ring" style="width:520px;height:520px;left:-260px;top:330px"></span>
+      <span class="orb s" style="width:150px;height:150px;left:560px;top:-70px"></span>
+      <span class="orb g" style="width:64px;height:64px;left:596px;top:400px"></span>
+      <span class="orb s" style="width:230px;height:230px;left:1050px;top:500px"></span>
+      <img class="shot" src="data:image/png;base64,${chat}" alt="">
+      <div class="copy">
+        <div class="mark">WB<i></i><b>MCP</b></div>
+        <h1>WB в вашем ИИ‑ассистенте</h1>
+        <p>Подбор товаров по вашим условиям, корзина и переход к оформлению — прямо в чате</p>
+        <div class="url">wb-ai-lab.vercel.app/mcp</div>
+      </div></body></html>`);
+    await og.evaluate(() => document.fonts.ready);
+    await og.waitForTimeout(400);
+    await og.screenshot({ path: 'src/landing/public/og.png' });
+    await og.close();
   }
 
   await browser.close();
