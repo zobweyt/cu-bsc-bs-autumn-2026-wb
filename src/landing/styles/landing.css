@@ -62,7 +62,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-h) + 20px);
+  /* Якоря встают на одном расстоянии от шапки: высота шапки с линией + --anchor-gap */
+  --anchor-gap: 28px;
+  scroll-padding-top: calc(var(--header-h) + 1px + var(--anchor-gap));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1237,8 +1239,10 @@ svg.lucide {
 /* ── Секции ────────────────────────────────────────────────────────────── */
 
 .section {
-  padding-top: clamp(64px, 8.5vw, 120px);
-  scroll-margin-top: calc(var(--header-h) - 24px);
+  --section-pt: clamp(64px, 8.5vw, 120px);
+  padding-top: var(--section-pt);
+  /* Отступ секции «съедаем»: под шапкой оказывается сам заголовок (или карточка), а не пустое место над ним */
+  scroll-margin-top: calc(-1 * var(--section-pt));
 }
 
 .shead {
