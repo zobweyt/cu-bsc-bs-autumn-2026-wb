@@ -486,11 +486,10 @@ img { max-width: 100%; }
   font-weight: 600;
   cursor: pointer;
   border-radius: 8px;
-  text-decoration: underline transparent;
-  text-underline-offset: 3px;
-  transition: text-decoration-color .2s ease, opacity .2s ease;
+  text-decoration: none;
+  transition: opacity .2s ease;
 }
-.btn-link:hover:not(:disabled) { text-decoration-color: currentColor; }
+.btn-link:hover:not(:disabled) { opacity: .6; }
 .btn-link:disabled { opacity: .5; cursor: default; }
 .foot-line { padding: 2px 12px 8px; text-align: center; }
 

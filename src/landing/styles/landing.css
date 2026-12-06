@@ -4515,3 +4515,25 @@ html.js.reveal-all .limits .receipt__stamp {
     rotate: 0.8deg;
   }
 }
+
+/* ═══ Текстовые ссылки: без подчёркивания, при наведении — прозрачность ═══ */
+.dev__note a,
+.footer__nav a,
+.faq__more {
+  text-decoration: none;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+.dev__note a:hover,
+.footer__nav a:hover,
+.faq__more:hover {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.6;
+}
+
+.dev__note a:hover,
+.faq__more:hover {
+  color: var(--violet-deep);
+}

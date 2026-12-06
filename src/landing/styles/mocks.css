@@ -594,13 +594,16 @@ svg {
 /* ── iPhone ── */
 
 .phone--ios {
-  padding: 11px;
-  border-radius: 66px;
-  background: linear-gradient(145deg, #4b4852, #1b1a1f 30%, #2d2b33 70%, #55525c);
+  /* чёрная рамка экрана + тонкий титановый борт, как у iPhone Pro */
+  padding: 9px;
+  border-radius: 64px;
+  background: #050506;
   box-shadow:
-    0 0 0 1.5px #0c0b0e,
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.18),
-    0 40px 80px rgba(27, 6, 51, 0.38);
+    0 0 0 2.5px #8d8a86,
+    0 0 0 3.5px #5d5a57,
+    0 0 0 4.5px #a9a6a1,
+    0 30px 60px rgba(20, 8, 40, 0.28),
+    0 8px 18px rgba(20, 8, 40, 0.18);
 }
 
 /* боковые кнопки */
@@ -608,67 +611,78 @@ svg {
 .phone--ios::after {
   content: '';
   position: absolute;
-  width: 4px;
-  border-radius: 2px;
-  background: #2a282f;
+  width: 3px;
+  border-radius: 1.5px;
+  background: linear-gradient(90deg, #6f6c69, #a9a6a1);
 }
 
 .phone--ios::before {
-  left: -4px;
-  top: 178px;
-  height: 34px;
+  left: -7.5px;
+  top: 172px;
+  height: 30px;
   box-shadow:
-    0 64px 0 #2a282f,
-    0 76px 0 #2a282f,
-    0 128px 0 #2a282f,
-    0 140px 0 #2a282f;
+    0 60px 0 #8d8a86,
+    0 80px 0 #8d8a86,
+    0 122px 0 #8d8a86,
+    0 142px 0 #8d8a86;
 }
 
 .phone--ios::after {
-  right: -4px;
+  right: -7.5px;
   top: 262px;
-  height: 96px;
+  height: 92px;
 }
 
 .lock--ios {
   width: 393px;
   height: 852px;
   border-radius: 55px;
-  font-family: Inter, -apple-system, 'SF Pro Text', system-ui, sans-serif;
-  background:
-    radial-gradient(70% 40% at 78% 8%, #b23af2 0%, rgba(178, 58, 242, 0) 70%),
-    radial-gradient(90% 50% at 8% 100%, #ed3cca 0%, rgba(237, 60, 202, 0) 70%),
-    linear-gradient(175deg, #3a0f73 0%, #1b0633 46%, #14042a 100%);
+  /* на устройствах Apple это San Francisco; в остальных системах — Inter */
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', Inter, 'Helvetica Neue', sans-serif;
+  background: #12052a;
 }
 
+/* Обои: мягкие размытые пятна, как на системных обоях, вместо «шариков» */
 .lock__orb {
   position: absolute;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #ffd9f6 0%, #f472d6 28%, #b21fe6 62%, #5a0bd0 100%);
+  filter: blur(58px);
 }
 
 .lock__orb--1 {
-  width: 210px;
-  height: 210px;
-  right: -64px;
-  top: 300px;
+  width: 420px;
+  height: 420px;
+  right: -190px;
+  top: -80px;
+  background: #b12cf5;
+  opacity: 0.85;
 }
 
 .lock__orb--2 {
-  width: 92px;
-  height: 92px;
-  left: 30px;
-  top: 352px;
-  opacity: 0.92;
+  width: 460px;
+  height: 460px;
+  left: -230px;
+  top: 470px;
+  background: #ef3fc9;
+  opacity: 0.8;
 }
 
 .lock__orb--3 {
-  width: 46px;
-  height: 46px;
-  left: 168px;
+  width: 340px;
+  height: 340px;
+  right: -140px;
   top: 300px;
-  opacity: 0.8;
+  background: #5a12d8;
+  opacity: 0.9;
+}
+
+.lock--ios::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(10, 3, 24, 0.1) 0%, rgba(10, 3, 24, 0) 30%, rgba(10, 3, 24, 0.45) 100%);
 }
 
 .ios__status {
@@ -677,10 +691,10 @@ svg {
   align-items: center;
   justify-content: space-between;
   height: 54px;
-  padding: 6px 32px 0 36px;
-  font-size: 15px;
+  padding: 8px 30px 0 34px;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .ios__island {
@@ -701,20 +715,21 @@ svg {
 }
 
 .ios__date {
-  margin-top: 46px;
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  margin-top: 42px;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   text-align: center;
   color: rgba(255, 255, 255, 0.92);
 }
 
 .ios__time {
-  margin-top: -4px;
-  font-size: 104px;
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  margin-top: -6px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif;
+  font-size: 100px;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   text-align: center;
   font-feature-settings: 'tnum';
 }
@@ -733,8 +748,8 @@ svg {
   align-items: center;
   gap: 11px;
   padding: 13px 13px 13px 14px;
-  border-radius: 24px;
-  background: rgba(238, 232, 246, 0.72);
+  border-radius: 23px;
+  background: rgba(245, 242, 248, 0.6);
   -webkit-backdrop-filter: blur(30px) saturate(1.6);
   backdrop-filter: blur(30px) saturate(1.6);
   color: #0d0b12;
@@ -811,7 +826,7 @@ svg {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: rgba(30, 20, 44, 0.42);
+  background: rgba(60, 50, 70, 0.4);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
@@ -835,68 +850,69 @@ svg {
 /* ── Pixel ── */
 
 .phone--pixel {
-  padding: 9px;
-  border-radius: 52px;
-  background: linear-gradient(145deg, #d9d5cf, #a8a39b 35%, #c9c4bc 70%, #ebe8e2);
+  /* ровная чёрная рамка экрана и матовый алюминиевый борт */
+  padding: 8px;
+  border-radius: 50px;
+  background: #050506;
   box-shadow:
-    0 0 0 1.5px #77726a,
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.5),
-    0 40px 80px rgba(27, 6, 51, 0.38);
+    0 0 0 3px #c9c5be,
+    0 0 0 4px #8f8a82,
+    0 30px 60px rgba(20, 8, 40, 0.28),
+    0 8px 18px rgba(20, 8, 40, 0.18);
 }
 
 .phone--pixel::after {
   content: '';
   position: absolute;
-  right: -4px;
-  top: 190px;
-  width: 4px;
-  height: 46px;
-  border-radius: 2px;
-  background: #a8a39b;
-  box-shadow: 0 70px 0 #a8a39b, 0 100px 0 #a8a39b;
+  right: -7px;
+  top: 196px;
+  width: 3px;
+  height: 44px;
+  border-radius: 1.5px;
+  background: #b5b0a8;
+  box-shadow: 0 66px 0 #b5b0a8, 0 96px 0 #b5b0a8;
 }
 
 .lock--pixel {
   width: 412px;
   height: 915px;
-  border-radius: 44px;
-  font-family: Roboto, 'Google Sans', system-ui, sans-serif;
-  background: linear-gradient(170deg, #2a0f52 0%, #190733 55%, #12042a 100%);
+  border-radius: 42px;
+  font-family: 'Google Sans', 'Google Sans Text', Roboto, system-ui, sans-serif;
+  background: #150a26;
 }
 
 .px__blob {
   position: absolute;
   z-index: -1;
+  border-radius: 50%;
+  filter: blur(64px);
 }
 
 .px__blob--1 {
-  width: 380px;
-  height: 380px;
-  right: -150px;
-  top: 150px;
-  border-radius: 46% 54% 60% 40% / 50% 42% 58% 50%;
-  background: linear-gradient(140deg, #c927dd, #7a08f5);
-  rotate: 18deg;
+  width: 440px;
+  height: 440px;
+  right: -200px;
+  top: 120px;
+  background: #8f2bf0;
+  opacity: 0.8;
 }
 
 .px__blob--2 {
-  width: 300px;
-  height: 300px;
-  left: -130px;
-  top: 330px;
-  border-radius: 50%;
-  background: linear-gradient(200deg, #ed3cca, #a11be6);
+  width: 380px;
+  height: 380px;
+  left: -200px;
+  top: 380px;
+  background: #e23fc4;
+  opacity: 0.6;
 }
 
 .px__blob--3 {
-  width: 200px;
-  height: 120px;
-  left: 120px;
-  top: 300px;
-  border-radius: 60px;
-  background: #f6b6ee;
-  rotate: -24deg;
-  opacity: 0.9;
+  width: 300px;
+  height: 300px;
+  left: 60px;
+  top: -160px;
+  background: #4b1bb8;
+  opacity: 0.8;
 }
 
 .px__status {
@@ -941,9 +957,8 @@ svg {
 
 .px__time {
   margin: 22px 0 0 30px;
-  font-family: 'Google Sans', Roboto, sans-serif;
-  font-size: 92px;
-  font-weight: 500;
+  font-size: 88px;
+  font-weight: 400;
   line-height: 1;
   letter-spacing: -0.03em;
   color: #f1dcff;
@@ -951,7 +966,6 @@ svg {
 
 .px__date {
   margin: 6px 0 0 34px;
-  font-family: 'Google Sans', Roboto, sans-serif;
   font-size: 18px;
   font-weight: 500;
   color: #f1dcff;
@@ -964,8 +978,8 @@ svg {
   bottom: 150px;
   padding: 14px 16px 6px;
   border-radius: 28px;
-  background: #2c2337;
-  color: #ece3f4;
+  background: #2b2532;
+  color: #e9e0ee;
   box-shadow: 0 12px 32px rgba(8, 2, 20, 0.4);
 }
 
