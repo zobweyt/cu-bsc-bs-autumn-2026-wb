@@ -3846,3 +3846,41 @@ html.js.reveal-all [data-reveal] {
     filter: none;
   }
 }
+
+/* Hero без рывков на старте: до запуска сценария диалог скрыт (а не мигает готовым),
+   а «думает» лежит поверх текста ответа и не меняет высоту окна. */
+html.js:not(.app) .chat__in,
+html.js:not(.app) .chat__cards .pcard,
+html.js:not(.app) .chat__cards .chk {
+  opacity: 0;
+  transition: none;
+}
+
+.chat__reply {
+  position: relative;
+}
+
+.chat__text.is-hidden {
+  visibility: hidden;
+}
+
+.chat__reply .chat__thinking {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+}
+
+/* Страница показывается, когда шрифты загружены (или через 1,2 с): текст не перескакивает при подмене шрифта. */
+html.js body {
+  transition: opacity 0.3s ease-out;
+}
+
+html.js:not(.fonts) body {
+  opacity: 0;
+}
+
+html.js:not(.fonts) .hero__rise,
+html.js:not(.fonts) .hero__word {
+  animation-play-state: paused;
+}

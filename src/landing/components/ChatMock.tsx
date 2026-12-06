@@ -10,7 +10,7 @@ import { LuArrowUp, LuCheck, LuPlus, LuShoppingBag, LuX } from 'react-icons/lu';
 const PRODUCTS = [
   {
     brand: 'ClickMate',
-    name: 'Беспроводная бесшумная мышь',
+    name: 'Мышь Silent Pro M330',
     price: '3 490 ₽',
     old: '3 880 ₽',
     tone: 'graphite',
@@ -22,7 +22,7 @@ const PRODUCTS = [
   },
   {
     brand: 'TravelMouse',
-    name: 'Мышь для ноутбука компактная',
+    name: 'Мышь Slim Travel',
     price: '1 510 ₽',
     old: '1 840 ₽',
     tone: 'pearl',
@@ -34,7 +34,7 @@ const PRODUCTS = [
   },
   {
     brand: 'ClickMate',
-    name: 'Бесшумная мышь',
+    name: 'Мышь Quiet Click S2',
     price: '2 550 ₽',
     old: '3 190 ₽',
     tone: 'lilac',
@@ -101,8 +101,14 @@ export function ChatMock() {
   const [host, setHost] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // До этого момента диалог скрыт стилями (html.js:not(.app)), чтобы готовый HTML не мигал перед проигрыванием.
+    const root = document.documentElement;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('app');
+      return;
+    }
     setPhase(0);
+    requestAnimationFrame(() => root.classList.add('app'));
     const timers = TIMELINE.map((ms, i) => window.setTimeout(() => setPhase(i + 1), ms));
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
@@ -151,21 +157,23 @@ export function ChatMock() {
         <p className={'chat__user chat__in' + on(1)}>Нужна беспроводная бесшумная мышь до 3&nbsp;000&nbsp;₽</p>
 
         <div className={'chat__answer chat__in' + on(2)}>
-          {phase === 2 ? (
-            <p className="chat__thinking" aria-hidden="true">
-              <span className="chat__dots">
-                <i />
-                <i />
-                <i />
-              </span>
-              Ищу в каталоге WB
-            </p>
-          ) : (
-            <p className="chat__text">
+          {/* Текст ответа всегда в разметке и держит высоту: «думает» ложится поверх, окно не прыгает. */}
+          <div className="chat__reply">
+            <p className={'chat__text' + (phase === 2 ? ' is-hidden' : '')}>
               Под все три условия в каталоге ничего нет. Ближе всего — ClickMate: беспроводная и бесшумная, но дороже
               бюджета на 490&nbsp;₽.
             </p>
-          )}
+            {phase === 2 && (
+              <p className="chat__thinking" aria-hidden="true">
+                <span className="chat__dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                Ищу в каталоге WB
+              </p>
+            )}
+          </div>
           <p className={'chat__tool' + (phase === 2 ? ' is-busy' : '')}>WB · search_products</p>
         </div>
 

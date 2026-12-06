@@ -6,7 +6,8 @@ React (только гостевые вьюхи в `src/ui/views/*.tsx`). Тол
 - Точка входа: `src/server.ts` (Bun.serve) → `src/mcp/server.ts`.
 - Тулы по доменам: `src/mcp/tools/{search,cart,orders,stats}.ts`; схемы в `src/mcp/schemas.ts`.
 - Ресурсы: `src/mcp/resources.ts` (читает `dist/ui/*.html` с диска).
-- Стор: `src/store/{cart,orders,metrics,format,catalog}.ts`; данные: `src/store/data.json`.
+- Стор: `src/store/{cart,orders,metrics,format,catalog}.ts`; данные: `src/store/data.json`
+  (собирается `bun scripts/gen-catalog.ts` — товары править там, не в JSON).
 - Поиск по условиям и проверки ✓/✗: `src/store/catalog.ts`, тесты — `src/store/catalog.test.ts` (`bun test`).
 - Перед коммитом: `bun run check` (сборка UI и лендинга + tsc + тесты).
 - Граница MVP: `checkout` только передаёт корзину в оформление WB (имитация); оплату в чат не переносить.

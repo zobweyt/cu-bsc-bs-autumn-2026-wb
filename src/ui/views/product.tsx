@@ -79,7 +79,7 @@ function ProductView() {
     }
   }
 
-  const article = 'WB-' + product.id.padStart(6, '0');
+  const article = product.id;
   const rows = [
     ...product.specs,
     { key: 'delivery', label: 'Доставка', value: `${delivery} (${product.deliveryDays} дн.)` },

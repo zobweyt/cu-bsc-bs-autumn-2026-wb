@@ -78,7 +78,7 @@ const appHtml = renderToString(<App />);
 // До загрузки бандла помечаем <html class="js">: скрытые до скролла блоки
 // появятся анимацией. Если скрипт так и не запустился — показываем всё через 4 с.
 const bootScript =
-  "<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__wbApp)document.documentElement.classList.add('reveal-all')},4000)</script>";
+  "<script>(function(){var d=document.documentElement,c=d.classList,done=function(){c.add('fonts')};try{Promise.all(['400 16px \"Google Sans\"','700 16px \"Google Sans\"','400 16px \"Google Sans Code\"','500 16px \"JetBrains Mono\"'].map(function(f){return document.fonts.load(f,'Жa1')})).then(done,done)}catch(e){done()}setTimeout(done,1200)})();document.documentElement.classList.add('js');setTimeout(function(){if(!window.__wbApp)document.documentElement.classList.add('reveal-all','app')},4000)</script>";
 
 await Bun.write(
   `${OUT}/index.html`,

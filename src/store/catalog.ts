@@ -1,10 +1,10 @@
 import data from './data.json';
 
-// Характеристики товара. Заполнены для пилотной категории «периферия»
-// (мыши и клавиатуры); у остальных товаров specs нет — по ним фильтр
-// честно отвечает «нет данных», а не угадывает по названию.
+// Характеристики товара. Типизированные поля — те, по которым работают фильтры
+// поиска; если поля у товара нет, фильтр честно отвечает «нет данных», а не
+// угадывает по названию. Остальное описание карточки — в details (подпись → значение).
 export type Specs = {
-  connection?: string; // 'кабель USB' | 'радио 2,4 ГГц' | 'Bluetooth'
+  connection?: string; // 'кабель USB' | 'радио 2,4 ГГц' | 'Bluetooth' | …
   silent?: boolean;
   dpi?: number;
   backlight?: boolean;
@@ -13,29 +13,31 @@ export type Specs = {
   hand?: string;
   switches?: string;
   layout?: string;
+  details?: Record<string, string>;
 };
 
+// Строка каталога (src/store/data.json, собирается scripts/gen-catalog.ts).
 type RawProduct = {
-  id: string;
+  id: string; // артикул
   title: string;
   brand: string;
   price: number;
-  image: string;
+  discount: number;
+  rating: number;
+  reviews: number;
+  stock: number;
+  deliveryDays: number;
   tags: string[];
   specs?: Specs;
 };
 
 // То, что видят и ассистент, и карточка: один источник правды.
 export type Product = RawProduct & {
-  rating: number;
-  reviews: number;
-  discount: number;
   oldPrice: number;
-  stock: number;
-  deliveryDays: number;
+  image: string;
 };
 
-export const SPEC_LABELS: Record<keyof Specs, string> = {
+export const SPEC_LABELS: Record<Exclude<keyof Specs, 'details'>, string> = {
   connection: 'Подключение',
   silent: 'Бесшумные клики',
   dpi: 'Разрешение сенсора, DPI',
@@ -49,40 +51,35 @@ export const SPEC_LABELS: Record<keyof Specs, string> = {
 
 export function specList(specs?: Specs): { key: string; label: string; value: string }[] {
   if (!specs) return [];
-  return (Object.keys(SPEC_LABELS) as (keyof Specs)[])
+  const typed = (Object.keys(SPEC_LABELS) as (keyof typeof SPEC_LABELS)[])
     .filter((k) => specs[k] !== undefined)
     .map((k) => {
       const v = specs[k];
       const value = typeof v === 'boolean' ? (v ? 'да' : 'нет') : typeof v === 'number' ? v.toLocaleString('ru-RU') : String(v);
-      return { key: k, label: SPEC_LABELS[k], value };
+      return { key: k as string, label: SPEC_LABELS[k], value };
     });
+  const rest = Object.entries(specs.details ?? {}).map(([label, value]) => ({ key: label, label, value }));
+  return [...typed, ...rest];
 }
 
-function hash(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h;
-}
+// Фотографий в тестовом каталоге нет: в поле image — нейтральная заглушка
+// (вьюхи рисуют пиктограмму категории сами).
+const PLACEHOLDER =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#efe7fb"/></svg>');
 
-// Демо-витрина: рейтинг, скидка, остаток и срок доставки детерминированы
-// по id (стабильны между показами). Раньше их считала вьюха и ассистент
-// их не видел — теперь они в данных тула.
+// Цена до скидки считается на сервере из цены и скидки: ассистент и карточка
+// видят одно и то же значение.
 function enrich(p: RawProduct): Product {
-  const h = hash(p.id);
-  const discount = 5 + (h % 26);
   return {
     ...p,
-    rating: (45 + (h % 6)) / 10,
-    reviews: 18 + (h % 480),
-    discount,
-    oldPrice: Math.round(p.price / (1 - discount / 100) / 10) * 10,
-    stock: 3 + (h % 40),
-    deliveryDays: 1 + (h % 4),
+    oldPrice: Math.round(p.price / (1 - p.discount / 100) / 10) * 10,
+    image: PLACEHOLDER,
   };
 }
 
-// Мок-каталог из data.json. Замени на запрос к своей БД / API магазина.
-export const PRODUCTS: Product[] = (data as RawProduct[]).map(enrich);
+// Тестовый каталог из data.json. Замени на запрос к своей БД / API магазина.
+export const PRODUCTS: Product[] = (data as unknown as RawProduct[]).map(enrich);
 
 export function findProduct(id: string): Product | undefined {
   return PRODUCTS.find((p) => p.id === id);
@@ -113,7 +110,8 @@ export type SearchResult = {
 };
 
 export const rub = (n: number) => n.toLocaleString('ru-RU') + ' ₽';
-const isWireless = (s: Specs) => s.connection !== undefined && s.connection !== 'кабель USB';
+// Беспроводное — если среди способов подключения есть радиоканал («кабель USB-C» и HDMI — проводные).
+const isWireless = (s: Specs) => s.connection !== undefined && /bluetooth|радио|wi-fi/i.test(s.connection);
 
 // Свойства, которые покупатель часто пишет прямо в запросе. Если модель
 // не вынесла их в параметры, сервер вынесет сам — иначе «беспроводная
