@@ -4634,18 +4634,16 @@ html.js.reveal-all .limits .receipt__stamp {
   color: #7deda9;
 }
 
-/* Знак «WB | MCP»: обе части одного кегля и одной гарнитуры */
+/* Знак «WB | MCP»: моноширинная «MCP» чуть ниже «WB», выровнена по оптической середине */
 .wordmark {
-  gap: 14px;
+  gap: 12px;
 }
 
 .wordmark__mcp {
-  font-family: var(--font);
-  font-size: 31px;
-  font-weight: 500;
-  letter-spacing: 0;
+  font-size: 22px;
+  letter-spacing: 0.01em;
 }
 
 .wordmark__bar {
-  height: 30px;
+  height: 24px;
 }
