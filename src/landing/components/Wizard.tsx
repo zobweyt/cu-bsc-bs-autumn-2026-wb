@@ -187,10 +187,14 @@ export function Wizard() {
     headRef.current?.focus({ preventScroll: true });
     const card = cardRef.current;
     if (!card) return;
-    const top = card.getBoundingClientRect().top;
-    if (top < 76 || top > window.innerHeight * 0.6) {
+    // Карточка мастера всегда подъезжает под шапку: шаг виден с самого начала.
+    // Положение считаем по offsetTop — на него не влияет transform от анимации появления.
+    let y = 0;
+    for (let el: HTMLElement | null = card; el; el = el.offsetParent as HTMLElement | null) y += el.offsetTop;
+    const target = Math.max(0, y - 88);
+    if (Math.abs(window.scrollY - target) > 8) {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: window.scrollY + top - 88, behavior: reduce ? 'auto' : 'smooth' });
+      window.scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
     }
   }, [aid, step]);
 
@@ -255,6 +259,12 @@ export function Wizard() {
             animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
             transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.9 }}
           >
+            {step > 1 && (
+              <button type="button" className="wz__back" onClick={() => go((step - 1) as StepNo)}>
+                <LuArrowLeft aria-hidden="true" />
+                {step === 2 ? 'К выбору ассистента' : 'К инструкции'}
+              </button>
+            )}
             <div className="wz__head">
               {step === 2 && a && <LogoBadge logo={a.logo} size="lg" />}
               <div className="wz__headtext">
@@ -335,10 +345,6 @@ export function Wizard() {
           </p>
 
           <div className="wz__nav">
-            <button type="button" className="btn btn--ghost" onClick={() => go((step - 1) as StepNo)} disabled={step === 1}>
-              <LuArrowLeft aria-hidden="true" />
-              Назад
-            </button>
             {step === 2 && a?.status === 'soon' ? (
               <button type="button" className="btn btn--primary" onClick={() => go(1)}>
                 Выбрать другого ассистента

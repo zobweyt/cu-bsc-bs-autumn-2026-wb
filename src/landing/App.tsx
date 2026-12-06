@@ -6,7 +6,7 @@ import { Header, Ribbon } from './components/Header';
 import { Hero } from './components/Hero';
 import { HowItWorks } from './components/HowItWorks';
 import { Security } from './components/Security';
-import { ToastProvider } from './components/ui';
+import { ToastProvider, useTapHaptics } from './components/ui';
 import { Wizard } from './components/Wizard';
 import { MotionConfig } from 'motion/react';
 
@@ -80,6 +80,7 @@ function useActiveSection(): string | null {
 
 export function App() {
   useReveal();
+  useTapHaptics();
   useSpotlight();
   const active = useActiveSection();
   return (

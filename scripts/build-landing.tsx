@@ -34,6 +34,36 @@ async function bundle(entry: string): Promise<string> {
   return b.outputs[0].text();
 }
 
+/** Делит список селекторов по запятым верхнего уровня (запятые внутри :is(...) не трогает). */
+function splitSelectors(list: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of list) {
+    if (ch === '(' || ch === '[') depth++;
+    if (ch === ')' || ch === ']') depth--;
+    if (ch === ',' && depth === 0) {
+      out.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+/**
+ * Стили :hover применяются только там, где есть настоящий курсор: на телефоне
+ * после касания кнопка не остаётся «зажатой» в состоянии наведения.
+ */
+function hoverOnlyWithPointer(cssText: string): string {
+  return cssText.replace(/([^{}@;]*:hover[^{}]*)\{([^{}]*)\}/g, (_m, sel: string, body: string) => {
+    const parts = splitSelectors(sel);
+    const hover = parts.filter((s) => s.includes(':hover'));
+    const rest = parts.filter((s) => !s.includes(':hover'));
+    return (rest.length ? `${rest.join(',')}{${body}}` : '') + `@media (hover:hover){${hover.join(',')}{${body}}}`;
+  });
+}
+
 /** Собирает и минифицирует CSS-файл (вместе с его @import). */
 async function css(entry: string): Promise<string> {
   const b = await Bun.build({ entrypoints: [entry], minify: true });
@@ -42,7 +72,7 @@ async function css(entry: string): Promise<string> {
     process.exit(1);
   }
   const out = b.outputs.find((o) => o.path.endsWith('.css')) ?? b.outputs[0];
-  return (await out.text()).trim();
+  return hoverOnlyWithPointer((await out.text()).trim());
 }
 
 const shell = await Bun.file(`${SRC}/shell.html`).text();

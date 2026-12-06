@@ -2,10 +2,36 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { LuCheck, LuCopy } from 'react-icons/lu';
 import { AnimatePresence, motion } from 'motion/react';
 import { TextMorph } from 'torph/react';
+import { WebHaptics } from 'web-haptics';
 import { GLYPHS, type GlyphName } from '../data/glyphs';
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
+}
+
+/* ── Тактильный отклик ───────────────────────────────────────────────────── */
+
+let haptics: WebHaptics | undefined;
+
+/** Вибро-отклик на телефоне (web-haptics); на компьютере и при «меньше движения» ничего не делает. */
+export function haptic(kind: 'tap' | 'success' | 'error' = 'tap') {
+  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  haptics ??= new WebHaptics();
+  void haptics.trigger(kind === 'tap' ? [{ duration: 18, intensity: 0.5 }] : kind).catch(() => {});
+}
+
+/** Лёгкий отклик на нажатие любой кнопки, ссылки и раскрывающегося вопроса. */
+export function useTapHaptics() {
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest('button, a, summary, [role="button"]');
+      // у кнопок копирования свой отклик — «успех» после записи в буфер
+      if (!el || el.matches(':disabled, .copybtn')) return;
+      haptic('tap');
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
 }
 
 /* ── Копирование ─────────────────────────────────────────────────────────── */
@@ -40,11 +66,12 @@ const ToastCtx = createContext<(text: string) => void>(() => {});
 
 /** Один тост на страницу; регион aria-live озвучивает «Скопировано». */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  // bump — сколько раз тост вызвали, пока он уже на экране: на каждый повтор он подпрыгивает.
+  const [toast, setToast] = useState<{ bump: number; text: string } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const notify = useCallback((text: string) => {
     window.clearTimeout(timer.current);
-    setToast({ id: Date.now(), text });
+    setToast((prev) => ({ bump: prev ? prev.bump + 1 : 0, text }));
     timer.current = window.setTimeout(() => setToast(null), 2000);
   }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -55,16 +82,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <AnimatePresence>
           {toast && (
             <motion.div
-              // Ключ постоянный: при повторном копировании тост остаётся на месте, а не перезапускается.
+              // Ключ постоянный: при повторном копировании тост остаётся на месте, а не появляется заново.
               key="toast"
-              className="toast"
+              className="toast-wrap"
               initial={{ opacity: 0, y: 24, scale: 0.9, filter: 'blur(6px)' }}
               animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
               exit={{ opacity: 0, y: 12, scale: 0.94, filter: 'blur(4px)' }}
               transition={{ type: 'spring', stiffness: 420, damping: 18 }}
             >
-              <LuCheck aria-hidden="true" />
-              {toast.text}
+              <div className={cx('toast', toast.bump > 0 && 'is-bump')} key={toast.bump}>
+                <LuCheck aria-hidden="true" />
+                {toast.text}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -83,6 +112,7 @@ export function useCopy(): [boolean, (text: string) => void] {
     (text: string) => {
       void copyText(text).then((ok) => {
         notify(ok ? 'Скопировано' : 'Не получилось скопировать — выделите текст вручную');
+        haptic(ok ? 'success' : 'error');
         if (!ok) return;
         setDone(true);
         window.clearTimeout(timer.current);

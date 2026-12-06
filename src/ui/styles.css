@@ -590,3 +590,7 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Курсор и выделение: над текстом — стрелка, кнопки не выделяются */
+body { cursor: default; }
+button, a, summary { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }

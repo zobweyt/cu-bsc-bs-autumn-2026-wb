@@ -3884,3 +3884,122 @@ html.js:not(.fonts) .hero__rise,
 html.js:not(.fonts) .hero__word {
   animation-play-state: paused;
 }
+
+/* ═══ Курсор и выделение ═══
+   Над обычным текстом — стрелка, а не «текстовый» курсор; он остаётся только там,
+   где текст действительно выделяют и копируют: поля ввода, код, адрес, фразы. */
+body {
+  cursor: default;
+}
+
+a,
+button,
+summary,
+label,
+[role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+a,
+button:not(:disabled),
+summary,
+[role='button'] {
+  cursor: pointer;
+}
+
+.chat,
+.stepper,
+.badge,
+.eyebrow,
+.ribbon,
+.toast-region {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+code,
+pre,
+kbd,
+.urlfield__url,
+.selfc__prompt,
+.prompt__text {
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.urlfield__url {
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+/* Название ассистента в моке чата — крупнее, без подстрочника */
+.chat__name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Мастер: «назад» — вверху панели, рядом с заголовком шага */
+.wz__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 16px -6px;
+  padding: 9px 16px 9px 12px;
+  border-radius: var(--pill);
+  background: var(--tint, rgba(131, 6, 247, 0.07));
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    transform 0.4s var(--bounce),
+    background-color 0.2s ease;
+}
+
+.wz__back svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.4s var(--bounce);
+}
+
+.wz__back:hover {
+  background: rgba(131, 6, 247, 0.13);
+}
+
+.wz__back:hover svg {
+  transform: translateX(-3px);
+}
+
+.wz__back:active {
+  transform: scale(0.95);
+}
+
+.wz__nav {
+  justify-content: flex-end;
+}
+
+/* Тост уже на экране, а скопировали ещё раз — он подпрыгивает */
+.toast.is-bump {
+  animation: toast-bump 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes toast-bump {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-12px) scale(1.07);
+  }
+  70% {
+    transform: translateY(2px) scale(0.98);
+  }
+  100% {
+    transform: none;
+  }
+}

@@ -77,7 +77,7 @@ export function Header({ active }: { active: string | null }) {
                 data-nav={id}
                 aria-current={active === id ? 'true' : undefined}
                 onPointerEnter={() => setHover(id)}
-                onFocus={() => setHover(id)}
+                onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHover(id)}
                 onBlur={() => setHover(null)}
               >
                 {n.label}

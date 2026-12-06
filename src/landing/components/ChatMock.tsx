@@ -146,10 +146,6 @@ export function ChatMock() {
           <TextMorph as="span" className="chat__name">
             {CHAT_HOSTS[host].name}
           </TextMorph>
-          <span className="chat__status">
-            <span className="chat__dot" aria-hidden="true" />
-            коннектор WB подключён
-          </span>
         </span>
       </div>
 
