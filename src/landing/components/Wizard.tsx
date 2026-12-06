@@ -51,9 +51,11 @@ function StepList({ steps }: { steps: Step[] }) {
 function SelfConnect() {
   return (
     <div className="selfc">
-      <h4 className="selfc__title">Или попросите ассистента подключить самому</h4>
+      <p className="selfc__kicker">Другой способ</p>
+      <h4 className="selfc__title">Попросите ассистента подключить сервер самому</h4>
       <p className="selfc__text">
-        Сработает у агентных ассистентов с доступом к терминалу и своим настройкам. Отправьте им эту фразу:
+        Подходит агентным ассистентам, у которых есть доступ к терминалу и собственным настройкам, — например, Claude
+        Code, Codex или OpenCode. Шаги выше тогда не нужны: отправьте ассистенту это сообщение.
       </p>
       <div className="selfc__box">
         <p className="selfc__prompt">{SELF_CONNECT_PROMPT}</p>
@@ -100,7 +102,7 @@ function Instruction({ a }: { a: Assistant }) {
           <StepList steps={a.alt.steps} />
         </div>
       )}
-      {a.id !== 'other' && <SelfConnect />}
+      <SelfConnect />
     </>
   );
 }

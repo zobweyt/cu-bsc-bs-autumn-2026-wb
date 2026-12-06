@@ -1,4 +1,4 @@
-import { MCP_NAME, MCP_URL, SELF_CONNECT_PROMPT } from '../config';
+import { MCP_NAME, MCP_URL } from '../config';
 import type { Logo } from '../components/ui';
 
 /**
@@ -44,7 +44,7 @@ export const ASSISTANTS: Assistant[] = [
   {
     id: 'gigaagent',
     name: 'ГигаАгент',
-    sub: 'Сбер',
+    sub: 'ИИ-агент Сбера',
     logo: { kind: 'img', src: './assets/gigaagent.png', bg: '#fff', fg: '#1f1a2b', border: true },
     status: 'soon',
     verified: 'principle',
@@ -54,7 +54,7 @@ export const ASSISTANTS: Assistant[] = [
     // Сверено: claude.com/docs/connectors/custom/add-unlisted и статья справки ниже.
     id: 'claude',
     name: 'Claude',
-    sub: 'веб и десктоп',
+    sub: 'ИИ-ассистент Anthropic',
     logo: { kind: 'glyph', glyph: 'claude', bg: '#D97757', fg: '#fff' },
     status: 'ready',
     verified: 'docs',
@@ -81,7 +81,7 @@ export const ASSISTANTS: Assistant[] = [
     // Сверено: code.claude.com/docs/en/mcp и /mcp-quickstart.
     id: 'claude-code',
     name: 'Claude Code',
-    sub: 'терминал и IDE',
+    sub: 'Агент для разработки от Anthropic',
     logo: { kind: 'glyph', glyph: 'claudecode', bg: '#1F1E1D', fg: '#D97757' },
     status: 'ready',
     verified: 'docs',
@@ -115,7 +115,7 @@ export const ASSISTANTS: Assistant[] = [
     // Справка OpenAI прочитана только в выдержках: страницы не открылись из среды сборки.
     id: 'chatgpt',
     name: 'ChatGPT',
-    sub: 'веб',
+    sub: 'ИИ-ассистент OpenAI',
     logo: { kind: 'glyph', glyph: 'openai', bg: '#fff', fg: '#0D0D0D', border: true },
     status: 'ready',
     verified: 'excerpt',
@@ -136,7 +136,7 @@ export const ASSISTANTS: Assistant[] = [
     // codex-rs/cli/src/mcp_cmd.rs (синтаксис `codex mcp add`) и config/src/mcp_types.rs (ключи config.toml).
     id: 'codex',
     name: 'Codex',
-    sub: 'CLI и IDE',
+    sub: 'Агент для разработки от OpenAI',
     logo: { kind: 'glyph', glyph: 'openai', bg: '#0D0D0D', fg: '#fff' },
     status: 'ready',
     verified: 'docs',
@@ -167,7 +167,7 @@ export const ASSISTANTS: Assistant[] = [
     // сами страницы cursor.com из среды сборки не открылись.
     id: 'cursor',
     name: 'Cursor',
-    sub: 'теперь Grok Build',
+    sub: 'Редактор кода с ИИ, теперь Grok Build',
     logo: { kind: 'glyph', glyph: 'cursor', bg: '#14120B', fg: '#fff' },
     status: 'ready',
     verified: 'excerpt',
@@ -192,7 +192,7 @@ export const ASSISTANTS: Assistant[] = [
     // Справка Perplexity прочитана только в выдержках.
     id: 'perplexity',
     name: 'Perplexity',
-    sub: 'веб и приложение',
+    sub: 'Поисковый ИИ-ассистент',
     logo: { kind: 'glyph', glyph: 'perplexity', bg: '#20808D', fg: '#fff' },
     status: 'ready',
     verified: 'excerpt',
@@ -211,7 +211,7 @@ export const ASSISTANTS: Assistant[] = [
     // Документация xAI прочитана только в выдержках.
     id: 'grok',
     name: 'Grok',
-    sub: 'xAI',
+    sub: 'ИИ-ассистент xAI',
     logo: { kind: 'mono', text: 'G', bg: '#0A0A0A', fg: '#fff' },
     status: 'ready',
     verified: 'excerpt',
@@ -232,7 +232,7 @@ export const ASSISTANTS: Assistant[] = [
     // (github/github-mcp-server, docs/installation-guides/install-antigravity.md).
     id: 'antigravity',
     name: 'Google Antigravity',
-    sub: 'агентная IDE',
+    sub: 'Агентная среда разработки Google',
     logo: {
       kind: 'mono',
       text: 'A',
@@ -260,7 +260,7 @@ export const ASSISTANTS: Assistant[] = [
     // (services/site/src/docs/content/mcp-servers.mdx, ветка production).
     id: 'opencode',
     name: 'OpenCode',
-    sub: 'терминал',
+    sub: 'Открытый агент для терминала',
     logo: { kind: 'glyph', glyph: 'opencode', bg: '#211E1E', fg: '#fff' },
     status: 'ready',
     verified: 'docs',
@@ -314,11 +314,6 @@ export const OTHER: Assistant = {
       codeLabel: 'Адрес MCP-сервера',
     },
     { text: 'Авторизацию не настраивайте: серверу не нужны OAuth и API-ключи.' },
-    {
-      text: 'Агентные ассистенты с доступом к терминалу и настройкам могут подключить сервер сами — отправьте им эту фразу:',
-      code: SELF_CONNECT_PROMPT,
-      codeLabel: 'Сообщение ассистенту',
-    },
   ],
 };
 

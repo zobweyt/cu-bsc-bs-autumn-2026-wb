@@ -3269,21 +3269,36 @@ svg.lucide {
   white-space: normal;
 }
 
+/* На телефоне подпись блока кода и кнопка копирования — в одну строку:
+   у кнопки остаётся только значок, подписи хватает места. */
 @media (max-width: 479px) {
-  .code__bar {
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
-  .code__label {
-    flex: 1 1 100%;
-    order: 2;
-    padding-bottom: 2px;
-    white-space: normal;
-    overflow-wrap: anywhere;
+  .code__bar .copybtn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .code__bar .copybtn {
-    margin-left: auto;
+    flex: none;
+    padding-inline: 10px;
   }
+  .code__label {
+    font-size: 12.5px;
+  }
+}
+
+.selfc__kicker {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--violet);
+}
+
+.tile__sub {
+  text-wrap: balance;
 }
 
 /* Скриншоты прототипа: одинаковые рамки */

@@ -55,7 +55,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <AnimatePresence>
           {toast && (
             <motion.div
-              key={toast.id}
+              // Ключ постоянный: при повторном копировании тост остаётся на месте, а не перезапускается.
+              key="toast"
               className="toast"
               initial={{ opacity: 0, y: 24, scale: 0.9, filter: 'blur(6px)' }}
               animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
