@@ -4226,7 +4226,7 @@ kbd,
 
 /* Блок кода: «Копировать» — без подложки и без эффекта наведения, по краям кода */
 .code__bar {
-  padding: 14px 16px 2px;
+  padding: 16px 16px 2px;
 }
 
 .code__bar .copybtn {
