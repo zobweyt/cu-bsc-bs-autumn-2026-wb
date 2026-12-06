@@ -115,14 +115,18 @@ async function main() {
     await ctx.close();
   }
   if (want('mock-push')) {
-    const { ctx, page } = await open('/mock-push', { width: 1100, height: 1100 });
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(300);
-    await page.locator('#phone-ios').screenshot({ path: `${OUT}/mock-push.png`, omitBackground: true });
-    await page.locator('#phone-pixel').screenshot({ path: `${OUT}/mock-push-pixel.png`, omitBackground: true });
-    await page.locator('#push-card').screenshot({ path: `${OUT}/mock-push-card.png` });
-    await page.locator('#push-card-pixel').screenshot({ path: `${OUT}/mock-push-card-pixel.png` });
-    await page.screenshot({ path: `${OUT}/mock-push-page.png`, fullPage: true });
+    const { ctx, page } = await open('/mock-push', { width: 2200, height: 1400 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all(Array.from(document.images, (img) => (img.complete ? null : new Promise((r) => (img.onload = img.onerror = r)))));
+    });
+    await page.waitForTimeout(400);
+    // общий вид для слайда и каждый телефон отдельно (фон прозрачный)
+    await page.locator('#push-overview').screenshot({ path: `${OUT}/mock-push-overview.png` });
+    for (let i = 1; i <= 4; i++) {
+      await page.locator(`#iphone-${i}`).screenshot({ path: `${OUT}/mock-push-iphone-${i}.png`, omitBackground: true });
+      await page.locator(`#pixel-${i}`).screenshot({ path: `${OUT}/mock-push-pixel-${i}.png`, omitBackground: true });
+    }
     await ctx.close();
   }
 

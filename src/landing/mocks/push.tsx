@@ -1,6 +1,5 @@
 import { IoCamera, IoFlashlight } from 'react-icons/io5';
 import { MdExpandMore, MdFingerprint, MdLock } from 'react-icons/md';
-import { MouseArt } from '../components/ChatMock';
 
 const NOTE = 'Макет для презентации · концепт студенческого проекта ЦУ · не является официальным материалом WB';
 
@@ -61,18 +60,43 @@ function PixelBattery() {
   );
 }
 
-/** Миниатюра товара в уведомлении — та же иллюстрация, что в моке чата. */
-function Thumb({ id }: { id: string }) {
-  return (
-    <span className="thumb" aria-hidden="true">
-      <MouseArt tone="graphite" id={id} />
-    </span>
-  );
-}
+type Push = { id: string; label: string; title: string; text: string; action: string };
 
-function IPhone() {
+/** Варианты пуша: разные поводы написать ассистенту. Тексты — концепт, не реальная рассылка WB. */
+const PUSHES: Push[] = [
+  {
+    id: 'ask',
+    label: 'Вопрос-крючок',
+    title: 'Мышь до 3 000 ₽?',
+    text: 'Просто напишите ИИ-ассистенту, что нужно, — WB подберёт три варианта и соберёт корзину',
+    action: 'Подобрать с ассистентом',
+  },
+  {
+    id: 'scroll',
+    label: 'Против бесконечной ленты',
+    title: 'Хватит листать каталог 👀',
+    text: 'Скажите ассистенту «бесшумная беспроводная мышь до 3 000 ₽» — он покажет три варианта и честно отметит, что подходит',
+    action: 'Попробовать',
+  },
+  {
+    id: 'gift',
+    label: 'Сезонный повод',
+    title: 'Подарки без беготни 🎁',
+    text: 'Назовите ассистенту, кому подарок и бюджет, — WB предложит варианты и сложит их в корзину',
+    action: 'Выбрать подарок',
+  },
+  {
+    id: 'new',
+    label: 'Новая возможность',
+    title: 'WB теперь в вашем ИИ-ассистенте',
+    text: 'Подключается за пару минут, без регистрации и ключей. Спросите: «наушники для бега до 4 000 ₽»',
+    action: 'Подключить',
+  },
+];
+
+function IPhone({ push, id }: { push: Push; id: string }) {
   return (
-    <div className="phone phone--ios" id="phone-ios">
+    <div className="phone phone--ios" id={id}>
       <div className="lock lock--ios">
         <span className="lock__orb lock__orb--1" aria-hidden="true" />
         <span className="lock__orb lock__orb--2" aria-hidden="true" />
@@ -80,7 +104,6 @@ function IPhone() {
 
         <div className="ios__status" aria-hidden="true">
           <span className="ios__carrier">WB Mobile</span>
-          <span className="ios__island" />
           <span className="ios__sys">
             <IosCellular />
             <IosWifi />
@@ -92,20 +115,17 @@ function IPhone() {
         <p className="ios__time">9:41</p>
 
         <div className="ios__stack">
-          <div className="ipush" id="push-card">
+          <div className="ipush">
             <span className="appicon" aria-hidden="true">
               WB
             </span>
             <div className="ipush__body">
               <p className="ipush__top">
-                <span className="ipush__title">Мышь до 3 000 ₽?</span>
+                <span className="ipush__title">{push.title}</span>
                 <span className="ipush__when">сейчас</span>
               </p>
-              <p className="ipush__text">
-                Просто напишите ИИ-ассистенту, что нужно, — WB подберёт три варианта и соберёт корзину
-              </p>
+              <p className="ipush__text">{push.text}</p>
             </div>
-            <Thumb id="pi" />
           </div>
           <span className="ipush__under" aria-hidden="true" />
           <p className="ios__count" aria-hidden="true">
@@ -123,21 +143,20 @@ function IPhone() {
         </div>
         <span className="ios__home" aria-hidden="true" />
       </div>
+      {/* Рамка устройства — изображение от заказчика, экран в нём прозрачный. */}
+      <img className="phone__frame" src="./assets/device-iphone.webp" alt="" width="978" height="2000" />
     </div>
   );
 }
 
-function Pixel() {
+function Pixel({ push, id }: { push: Push; id: string }) {
   return (
-    <div className="phone phone--pixel" id="phone-pixel">
+    <div className="phone phone--pixel" id={id}>
+      {/* Рамка с обоями — изображение от заказчика; интерфейс рисуем поверх экрана. */}
+      <img className="phone__frame" src="./assets/device-pixel.webp" alt="" width="946" height="2000" />
       <div className="lock lock--pixel">
-        <span className="px__blob px__blob--1" aria-hidden="true" />
-        <span className="px__blob px__blob--2" aria-hidden="true" />
-        <span className="px__blob px__blob--3" aria-hidden="true" />
-
         <div className="px__status" aria-hidden="true">
           <span>WB Mobile</span>
-          <span className="px__cam" />
           <span className="px__sys">
             <PixelWifi />
             <PixelCellular />
@@ -151,7 +170,7 @@ function Pixel() {
         <p className="px__time">9:41</p>
         <p className="px__date">Пн, 14 дек.</p>
 
-        <div className="apush" id="push-card-pixel">
+        <div className="apush">
           <p className="apush__head">
             <span className="apush__badge" aria-hidden="true">
               WB
@@ -167,16 +186,12 @@ function Pixel() {
           </p>
           <div className="apush__main">
             <div className="apush__body">
-              <p className="apush__title">Хватит листать каталог 👀</p>
-              <p className="apush__text">
-                Напишите ассистенту «бесшумная беспроводная мышь до 3 000 ₽» — WB подберёт три варианта и честно
-                покажет, что подходит, а что нет.
-              </p>
+              <p className="apush__title">{push.title}</p>
+              <p className="apush__text">{push.text}</p>
             </div>
-            <Thumb id="pa" />
           </div>
           <p className="apush__actions">
-            <span>Подобрать с ассистентом</span>
+            <span>{push.action}</span>
             <span>Не сейчас</span>
           </p>
         </div>
@@ -193,18 +208,39 @@ function Pixel() {
 export function MockPush() {
   return (
     <main className="mock">
-      <h1 className="mock__h">Макет: пуш-уведомление WB</h1>
+      <h1 className="mock__h">Макет: пуш-уведомления WB</h1>
       <p className="mock__note">{NOTE}</p>
 
+      {/* Обзор: четыре повода на двух платформах — одна картинка для слайда. */}
+      <section className="overview" id="push-overview">
+        <h2 className="overview__title">Какие пуши могут приходить</h2>
+        <p className="overview__lead">Четыре повода написать ассистенту — на iPhone и на Android</p>
+        <div className="overview__row">
+          {PUSHES.map((p, i) => (
+            <figure className="overview__item" key={p.id}>
+              {i % 2 === 0 ? <IPhone push={p} id={`ov-${p.id}`} /> : <Pixel push={p} id={`ov-${p.id}`} />}
+              <figcaption>
+                <b>{p.label}</b>
+                <span>{i % 2 === 0 ? 'iPhone' : 'Pixel'}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <h2 className="mock__h2">Все варианты по отдельности</h2>
       <div className="phones">
-        <section className="board">
-          <h2 className="board__label">iPhone · экран блокировки iOS · 393 × 852</h2>
-          <IPhone />
-        </section>
-        <section className="board">
-          <h2 className="board__label">Pixel · экран блокировки Android · 412 × 915</h2>
-          <Pixel />
-        </section>
+        {PUSHES.map((p, i) => (
+          <section className="board" key={p.id}>
+            <h3 className="board__label">
+              {i + 1}. {p.label}
+            </h3>
+            <div className="board__pair">
+              <IPhone push={p} id={`iphone-${i + 1}`} />
+              <Pixel push={p} id={`pixel-${i + 1}`} />
+            </div>
+          </section>
+        ))}
       </div>
     </main>
   );
