@@ -23,7 +23,7 @@ async function settle(page) {
     await Promise.all(Array.from(document.images, (img) => (img.complete ? null : new Promise((r) => (img.onload = img.onerror = r)))));
     await document.fonts.ready;
   });
-  await page.waitForTimeout(4200);
+  await page.waitForTimeout(5200);
 }
 
 async function main() {
@@ -128,7 +128,7 @@ async function main() {
     const { ctx, page } = await open('/', { width: 1440, height: 1000 }, 2);
     await page.addStyleTag({ content: '.hero__card{zoom:1!important}.hero__visual{transform:none!important}' });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(5600);
+    await page.waitForTimeout(6800);
     const chat = (await page.locator('.chat').screenshot({ omitBackground: true })).toString('base64');
     await ctx.close();
 

@@ -86,8 +86,14 @@ const FOLLOW_UPS = [
   'А есть такая же, но с Bluetooth?',
 ];
 
+/** Ответ ассистента по словам: он «печатается», как в настоящем чате, — слова проявляются одно за другим. */
+const ANSWER =
+  'Под все три условия в каталоге ничего нет. Ближе всего — ClickMate: беспроводная и бесшумная, но дороже бюджета на 490\u00a0₽.'.split(
+    ' ',
+  );
+
 /** Момент (мс от старта), когда появляется каждая часть диалога. */
-const TIMELINE = [350, 1100, 2500, 2950, 4300];
+const TIMELINE = [350, 1100, 2500, 3800, 5100];
 const DONE = TIMELINE.length;
 
 /**
@@ -156,8 +162,14 @@ export function ChatMock() {
           {/* Текст ответа всегда в разметке и держит высоту: «думает» ложится поверх, окно не прыгает. */}
           <div className="chat__reply">
             <p className={'chat__text' + (phase === 2 ? ' is-hidden' : '')}>
-              Под все три условия в каталоге ничего нет. Ближе всего — ClickMate: беспроводная и бесшумная, но дороже
-              бюджета на 490&nbsp;₽.
+              {ANSWER.map((w, i) => (
+                <span key={i}>
+                  <span className="chat__w" style={{ '--w': i } as CSSProperties}>
+                    {w}
+                  </span>
+                  {i < ANSWER.length - 1 && ' '}
+                </span>
+              ))}
             </p>
             {phase === 2 && (
               <p className="chat__thinking" aria-hidden="true">

@@ -4334,3 +4334,21 @@ kbd,
     padding: 0;
   }
 }
+
+/* Ответ ассистента «печатается»: слова проявляются по очереди, как при потоковом ответе в чате */
+.chat__w {
+  display: inline-block;
+}
+
+html.js .chat__answer.is-on .chat__text:not(.is-hidden) .chat__w {
+  animation: chat-word 0.45s ease-out backwards;
+  animation-delay: calc(var(--w) * 55ms);
+}
+
+@keyframes chat-word {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(4px);
+  }
+}
