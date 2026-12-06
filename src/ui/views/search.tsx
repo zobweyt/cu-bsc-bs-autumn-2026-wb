@@ -8,7 +8,8 @@ import {
   deliveryDate,
   plural,
   Star,
-  ThumbUp,
+  TruckIcon,
+  Empty,
   CartIcon,
   Checks,
   ProductArt,
@@ -60,7 +61,11 @@ function SearchView() {
     ? 'Ничего не найдено'
     : exact
       ? `Подходят под все условия: ${products.length}`
-      : 'Полностью подходящих нет';
+      : 'Полностью подходящих нет — ближайшие варианты';
+
+  // Просим ассистента открыть карточку: вьюха сама другой тул не показывает.
+  const details = (p: SearchHit) =>
+    app!.sendMessage({ role: 'user', content: [{ type: 'text', text: `Покажи карточку товара «${p.title}» (#${p.id}).` }] });
 
   return (
     <>
@@ -74,59 +79,68 @@ function SearchView() {
           ))}
         </ul>
       )}
-      {products.length > 0 && !exact && (
-        <div className="notice" role="status">
-          Под все условия в каталоге ничего нет. Ниже — ближайшие варианты, у каждого отмечено, какое условие не выполнено.
-        </div>
+      {!products.length && (
+        <Empty icon={<CartIcon />} title="По этим условиям ничего нет" hint="Попробуйте ослабить одно из условий — например, поднять бюджет." />
       )}
       <div className="product-grid">
         {products.map((p, i) => {
           const done = !!added[p.id];
           const loading = !!busy[p.id];
+          const met = p.checks.filter((c) => c.ok === true).length;
+          const all = p.checks.length;
+          const full = all > 0 && met === all;
           return (
-            <div className={'product-card' + (exact ? '' : ' product-card-near')} key={p.id} style={{ animationDelay: i * 70 + 'ms' }}>
+            <article className={'product-card' + (full ? ' product-card-full' : '')} key={p.id} style={{ animationDelay: i * 70 + 'ms' }}>
               <div className="product-media">
                 <ProductArt title={p.title} seed={p.id} />
-                <span className="badge-discount">−{p.discount}%</span>
-              </div>
-              <div className="product-body">
-                {p.discount >= 25 && (
-                  <span className="badge-good">
-                    <ThumbUp /> Хорошая цена
+                {all > 0 && (
+                  <span className={'match ' + (full ? 'match-full' : 'match-part')}>
+                    {full ? 'Все условия' : `${met} из ${all} условий`}
                   </span>
                 )}
+              </div>
+              <div className="product-body">
                 <div className="prices">
                   <span className="price-hot">{fmt(p.price)}</span>
                   <span className="price-old">{fmt(p.oldPrice)}</span>
+                  <span className="badge-discount">−{p.discount}%</span>
                 </div>
-                <div className="seller">
-                  <b>{p.brand}</b>
-                  <span className="seller-title"> / {p.title}</span>
-                </div>
-                <div className="rating">
-                  <Star />
-                  <b>{fmtRating(p.rating)}</b>
-                  <span>
-                    {' '}
-                    · {p.reviews.toLocaleString('ru-RU')} {plural(p.reviews, ['оценка', 'оценки', 'оценок'])}
+                <h3 className="product-title">
+                  <b>{p.brand}</b> {p.title}
+                </h3>
+                <Checks checks={p.checks} />
+                <div className="product-meta">
+                  <span className="rating">
+                    <Star />
+                    <b>{fmtRating(p.rating)}</b>
+                    <span>
+                      ({p.reviews.toLocaleString('ru-RU')} {plural(p.reviews, ['оценка', 'оценки', 'оценок'])})
+                    </span>
+                  </span>
+                  <span className="delivery">
+                    <TruckIcon /> {deliveryDate(p.deliveryDays)}
                   </span>
                 </div>
-                <Checks checks={p.checks} />
-                <button
-                  className="btn-delivery"
-                  disabled={done || loading}
-                  onClick={() => add(p)}
-                  aria-label={done ? 'Уже в корзине' : `Добавить ${p.title} в корзину`}
-                >
-                  <CartIcon />
-                  {done ? 'В корзине' : loading ? '…' : deliveryDate(p.deliveryDays)}
-                </button>
+                <div className="product-actions">
+                  <button
+                    className={'btn' + (done ? ' btn-done' : '')}
+                    disabled={done || loading}
+                    onClick={() => add(p)}
+                    aria-label={done ? `${p.title} уже в корзине` : `Добавить ${p.title} в корзину`}
+                  >
+                    <CartIcon />
+                    {done ? 'В корзине' : loading ? 'Добавляем…' : 'В корзину'}
+                  </button>
+                  <button className="btn-link" onClick={() => details(p)}>
+                    Подробнее
+                  </button>
+                </div>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
-      {products.length > 0 && <p className="meta-line">Данные из каталога WB · тестовый каталог</p>}
+      {products.length > 0 && <p className="meta-line foot-line">Данные из каталога WB · тестовый каталог</p>}
     </>
   );
 }

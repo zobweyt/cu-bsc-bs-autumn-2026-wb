@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import { fmt, fmtRating, deliveryDate, ProductArt, plural, Star, ThumbUp, CheckBadge, ChatIcon, BoxIcon, ShopIcon, Stock, Loading, Stuck, ErrorBox, useStuckNotice, useHostTheme, type Product } from '../shared';
+import { fmt, fmtRating, deliveryDate, ProductArt, ViewHead, plural, Star, BoxIcon, Stock, Loading, Stuck, ErrorBox, useStuckNotice, useHostTheme, type Product } from '../shared';
 
 function ProductView() {
   const [product, setProduct] = useState<Product | null>(null);
@@ -32,7 +32,6 @@ function ProductView() {
   if (!app) return stuck ? <Stuck /> : <Loading />;
   if (!product) return <div className="muted">Товар не найден</div>;
 
-  const questions = 3 + (product.reviews % 27);
   const delivery = deliveryDate(product.deliveryDays);
 
   async function add() {
@@ -80,41 +79,38 @@ function ProductView() {
     }
   }
 
+  const article = 'WB-' + product.id.padStart(6, '0');
+  const rows = [
+    ...product.specs,
+    { key: 'delivery', label: 'Доставка', value: `${delivery} (${product.deliveryDays} дн.)` },
+    { key: 'return', label: 'Возврат', value: '14 дней, по правилам WB' },
+    { key: 'article', label: 'Артикул', value: article },
+  ];
+  const shown = more ? rows : rows.slice(0, 4);
+
   return (
     <>
-      <p className="crumbs">Главная / {product.tags[0] ?? 'Каталог'}</p>
-      <div className="panel product-detail">
-        <ProductArt title={product.title} seed={product.id} className="art-hero" />
-        <div className="brand-row">
-          <span className="brand-pill">{product.brand}</span>
-          <span className="brand-pill">
-            <CheckBadge /> Оригинал
-          </span>
-        </div>
-        <h2>{product.title}</h2>
-        <div className="rating-line">
-          <span className="rating">
-            <Star />
-            <b>{fmtRating(product.rating)}</b>
-            <span> · {product.reviews.toLocaleString('ru-RU')} {plural(product.reviews, ['оценка', 'оценки', 'оценок'])}</span>
-          </span>
-          <span className="questions">
-            <ChatIcon /> {questions} {plural(questions, ['вопрос', 'вопроса', 'вопросов'])}
-          </span>
-          <span className="article">Арт: WB-{product.id.padStart(6, '0')}</span>
-        </div>
-        <button className="btn-ghost" onClick={() => setMore((v) => !v)} aria-expanded={more}>
-          {more ? 'Скрыть характеристики' : 'Характеристики'}
-        </button>
-        {more && (
-          <dl>
+      <ViewHead title="Товар" sub={`${product.tags[0] ?? 'Каталог'} · ${article}`} />
+      <div className="product-page">
+        <div className="panel product-detail">
+          <ProductArt title={product.title} seed={product.id} className="art-hero" />
+          <div className="brand-row">
+            <span className="brand-pill">{product.brand}</span>
+            <Stock left={product.stock} />
+          </div>
+          <h2>{product.title}</h2>
+          <div className="rating-line">
+            <span className="rating">
+              <Star />
+              <b>{fmtRating(product.rating)}</b>
+              <span>
+                ({product.reviews.toLocaleString('ru-RU')} {plural(product.reviews, ['оценка', 'оценки', 'оценок'])})
+              </span>
+            </span>
+          </div>
+          <dl className="specs">
             {product.specs.length === 0 && <p className="meta-line">Характеристик в данных карточки нет</p>}
-            {[
-              ...product.specs,
-              { key: 'delivery', label: 'Доставка', value: `${delivery} (${product.deliveryDays} дн.)` },
-              { key: 'return', label: 'Возврат', value: '14 дней, по правилам WB' },
-              { key: 'article', label: 'Артикул', value: 'WB-' + product.id.padStart(6, '0') },
-            ].map((sp) => (
+            {shown.map((sp) => (
               <div className="spec" key={sp.key}>
                 <dt className="spec-name">{sp.label}</dt>
                 <span className="spec-dots" aria-hidden="true" />
@@ -122,44 +118,42 @@ function ProductView() {
               </div>
             ))}
           </dl>
-        )}
-      </div>
-
-      <div className="panel buybox">
-        <div className="prices">
-          <span className="price-wallet">{fmt(product.price)}</span>
-          <span className="price-old">{fmt(product.oldPrice)}</span>
-        </div>
-        {product.discount >= 15 && (
-          <span className="badge-good">
-            <ThumbUp /> Хорошая цена
-          </span>
-        )}
-        <div className="buy-row">
-          <div className="stepper">
-            <button aria-label="Убавить" disabled={busy || buying} onClick={() => setQty((q) => Math.max(1, q - 1))}>
-              −
+          {rows.length > 4 && (
+            <button className="btn-link" onClick={() => setMore((v) => !v)} aria-expanded={more}>
+              {more ? 'Свернуть' : `Все характеристики (${rows.length})`}
             </button>
-            <span className="qty">{qty}</span>
-            <button aria-label="Прибавить" disabled={busy || buying} onClick={() => setQty((q) => Math.min(99, q + 1))}>
-              +
+          )}
+        </div>
+
+        <div className="panel buybox">
+          <div className="prices">
+            <span className="price-wallet">{fmt(product.price)}</span>
+            <span className="price-old">{fmt(product.oldPrice)}</span>
+            <span className="badge-discount">−{product.discount}%</span>
+          </div>
+          <p className="delivery-line">
+            <BoxIcon /> Доставка {delivery}
+          </p>
+          <div className="buy-row">
+            <div className="stepper">
+              <button aria-label="Убавить" disabled={busy || buying || qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                −
+              </button>
+              <span className="qty">{qty}</span>
+              <button aria-label="Прибавить" disabled={busy || buying} onClick={() => setQty((q) => Math.min(99, q + 1))}>
+                +
+              </button>
+            </div>
+            <button className={'btn btn-lg' + (added ? ' btn-done' : '')} disabled={busy || buying} onClick={add}>
+              {busy ? 'Добавляем…' : added ? 'Добавлено' : `В корзину · ${fmt(product.price * qty)}`}
             </button>
           </div>
-          <button className="btn btn-lg" disabled={busy || buying} onClick={add}>
-            {busy ? '…' : added ? 'Добавлено' : 'Добавить в корзину'}
+          <button className="btn-secondary" disabled={busy || buying} onClick={buyNow}>
+            {buying ? 'Передаём в WB…' : 'Оформить в WB сразу'}
           </button>
+          {err && <ErrorBox message={err} />}
+          <p className="note">Оформление и оплата — на стороне WB. Тестовый каталог: переход имитируется, деньги не списываются</p>
         </div>
-        <button className="btn-secondary" disabled={busy || buying} onClick={buyNow}>
-          {buying ? 'Передаём в WB…' : 'Оформить в WB'}
-        </button>
-        {err && <ErrorBox message={err} />}
-        <p className="delivery-line">
-          <BoxIcon /> {delivery}, склад продавца · <Stock left={product.stock} />
-        </p>
-        <p className="delivery-line">
-          <ShopIcon /> Официальный магазин · <Star /> 4,7
-        </p>
-        <p className="meta-line">Оформление и оплата — на стороне WB. Тестовый каталог: переход имитируется, деньги не списываются</p>
       </div>
     </>
   );

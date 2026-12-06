@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import { fmt,  Loading,  useStuckNotice,  Stuck,  ViewHead,  type OrderView,  useHostTheme } from '../shared';
+import { fmt, plural, Empty, BoxIcon, Track,  Loading,  useStuckNotice,  Stuck,  ViewHead,  type OrderView,  useHostTheme } from '../shared';
 
 type OrderListItem = {
   id: string;
@@ -61,46 +61,60 @@ function OrdersView() {
     return (
       <>
         <ViewHead title="Заказы" />
-        <div className="panel">
-          <div className="muted">Заказов пока нет</div>
-        </div>
+        <Empty icon={<BoxIcon />} title="Заказов пока нет" hint="Соберите корзину и перейдите к оформлению в WB — заказ появится здесь." />
       </>
     );
   }
 
   return (
     <>
-      <ViewHead
-        title="Заказы"
-        sub={`${list.length} · активных: ${active}`}
-      />
-      {list.map((o) => (
-        <div key={o.id}>
-          <div className="card">
-            <div className="card-info">
-              <div className="card-title">
-                {o.id} · {fmt(o.total)}
+      <ViewHead title="Заказы" sub={`Всего ${list.length} · в пути и сборке: ${active}`} />
+      {list.map((o) => {
+        const count = o.items.reduce((n, it) => n + it.qty, 0);
+        const open = opened[o.id];
+        return (
+          <div className="panel order-item" key={o.id}>
+            <div className="status-row">
+              <div>
+                <div className="order-id">{o.id}</div>
+                <div className="status-sub">
+                  {o.date} · {count} {plural(count, ['товар', 'товара', 'товаров'])}
+                  {o.eta ? ` · прибудет ${o.eta}` : ''}
+                </div>
               </div>
-              <div className="card-meta">
-                {o.date} · {o.items.reduce((n, it) => n + it.qty, 0)} шт
-                {o.eta ? ` · прибудет ${o.eta}` : ''}
-              </div>
+              <div className="order-sum">{fmt(o.total)}</div>
             </div>
-            <span className="pill">{o.stageLabel}</span>
-            <button className="btn-small" disabled={busyId === o.id} onClick={() => toggle(o)}>
-              {opened[o.id] ? 'Скрыть' : busyId === o.id ? '…' : 'Детали'}
-            </button>
+            <div className="order-foot">
+              <span className={'pill' + (o.stage >= 3 ? ' pill-done' : '')}>{o.stageLabel}</span>
+              <span className="mini-track" aria-hidden="true">
+                {[0, 1, 2, 3].map((n) => (
+                  <i key={n} className={n <= o.stage ? 'on' : ''} />
+                ))}
+              </span>
+              <button className="btn-link" disabled={busyId === o.id} onClick={() => toggle(o)} aria-expanded={!!open}>
+                {open ? 'Свернуть' : busyId === o.id ? 'Загружаем…' : 'Детали'}
+              </button>
+            </div>
+            {open && (
+              <div className="order-details">
+                <Track stage={open.stage} />
+                {open.items.map((it) => (
+                  <div className="list-row" key={it.id}>
+                    <div className="list-info">
+                      <div className="list-title">{it.title}</div>
+                      <div className="list-sub">
+                        {it.qty} шт × {fmt(it.price)}
+                      </div>
+                    </div>
+                    <div className="list-sum">{fmt(it.price * it.qty)}</div>
+                  </div>
+                ))}
+                <p className="note">Тестовый заказ · деньги не списаны</p>
+              </div>
+            )}
           </div>
-          {opened[o.id] && (
-            <div className="panel">
-              <p className="meta-line">
-                {opened[o.id].items.map((it) => `${it.title} × ${it.qty}`).join('; ')}
-              </p>
-              <p className="meta-line">Статус: {opened[o.id].stageLabel} · MOCK</p>
-            </div>
-          )}
-        </div>
-      ))}
+        );
+      })}
     </>
   );
 }

@@ -73,6 +73,9 @@ export function MouseArt({ tone, id }: { tone: keyof typeof TONES; id: string })
   );
 }
 
+/** Окно в моке — чат стороннего ассистента, а не интерфейс WB: показываем это названием. */
+const CHAT_HOSTS = ['Claude', 'ChatGPT', 'Perplexity', 'Grok'];
+
 const FOLLOW_UPS = [
   'Что изменится, если поднять бюджет до 4\u00a0000\u00a0₽?',
   'Сравни первые два варианта',
@@ -92,6 +95,7 @@ export function ChatMock() {
   // phase: сколько частей диалога уже показано. На сервере и без анимаций — все.
   const [phase, setPhase] = useState(DONE);
   const [hint, setHint] = useState(0);
+  const [host, setHost] = useState(0);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -103,25 +107,30 @@ export function ChatMock() {
   useEffect(() => {
     if (phase < DONE || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = window.setInterval(() => setHint((h) => (h + 1) % FOLLOW_UPS.length), 3600);
-    return () => window.clearInterval(t);
+    const t2 = window.setInterval(() => setHost((h) => (h + 1) % CHAT_HOSTS.length), 4200);
+    return () => {
+      window.clearInterval(t);
+      window.clearInterval(t2);
+    };
   }, [phase]);
 
   const on = (n: number) => (phase >= n ? ' is-on' : '');
 
   return (
-    <figure className="chat" aria-label="Пример диалога: ассистент подбирает мышь в каталоге WB">
+    <figure className="chat" aria-label="Пример диалога в стороннем ИИ-ассистенте: он подбирает мышь в каталоге WB">
       <div className="chat__bar">
         <span className="chat__avatar" aria-hidden="true">
           <LuSparkles />
         </span>
         <span className="chat__who">
-          <span className="chat__name">ИИ-ассистент</span>
+          <TextMorph as="span" className="chat__name">
+            {CHAT_HOSTS[host]}
+          </TextMorph>
           <span className="chat__status">
             <span className="chat__dot" aria-hidden="true" />
-            WB подключён
+            коннектор WB подключён
           </span>
         </span>
-        <span className="chat__chip">MCP</span>
       </div>
 
       <div className="chat__body">

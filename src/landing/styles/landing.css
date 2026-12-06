@@ -2259,10 +2259,30 @@ svg.lucide {
   stroke-width: 1.9;
 }
 
-.feature:hover .feature__icon {
+.feature__icon {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Градиент нельзя анимировать напрямую — проявляем его отдельным слоем. */
+.feature__icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--grad-diag);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.feature:hover .feature__icon {
   color: #fff;
   box-shadow: 0 10px 22px rgba(154, 16, 240, 0.28);
+}
+
+.feature:hover .feature__icon::before {
+  opacity: 1;
 }
 
 .feature__title {
@@ -3015,9 +3035,9 @@ svg.lucide {
 
 /* ═══ Вторая итерация: вордмарк, навигация без подложек, «дорогие» анимации ═══ */
 
-/* Вордмарк: «WB» градиентом + плашка «MCP» с индикатором соединения */
+/* Вордмарк «WB | MCP»: «MCP» — моноширинным шрифтом */
 .wordmark {
-  gap: 9px;
+  gap: 11px;
 }
 
 .wordmark__wb {
@@ -3026,42 +3046,25 @@ svg.lucide {
   animation: grad-pan 7s ease-in-out infinite alternate;
 }
 
+.wordmark__bar {
+  width: 1.5px;
+  height: 20px;
+  border-radius: 2px;
+  background: #cfc6de;
+}
+
 .wordmark__mcp {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px 5px 8px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: #fff;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-family: 'JetBrains Mono', var(--mono);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   line-height: 1;
-  box-shadow: 0 4px 12px rgba(31, 26, 43, 0.18);
-  transition: background-color 0.3s ease;
+  color: var(--ink-2);
+  transition: color 0.3s ease;
 }
 
 .wordmark:hover .wordmark__mcp {
-  background: var(--violet-deep);
-}
-
-.wordmark__dot {
-  position: relative;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #4ade80;
-}
-
-.wordmark__dot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: #4ade80;
-  animation: ping 2.4s var(--ease) infinite;
+  color: var(--violet-deep);
 }
 
 .wordmark--white .wordmark__wb {
@@ -3070,9 +3073,12 @@ svg.lucide {
   animation: none;
 }
 
+.wordmark--white .wordmark__bar {
+  background: rgba(255, 255, 255, 0.4);
+}
+
 .wordmark--white .wordmark__mcp {
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 @keyframes grad-pan {
@@ -3081,18 +3087,6 @@ svg.lucide {
   }
   to {
     background-position: 100% 50%;
-  }
-}
-
-@keyframes ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  70%,
-  100% {
-    transform: scale(2.8);
-    opacity: 0;
   }
 }
 
@@ -3124,22 +3118,6 @@ svg.lucide {
   height: 2.5px;
   border-radius: 3px;
   background: var(--grad);
-}
-
-.header {
-  position: sticky;
-}
-
-.header__progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--grad);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  pointer-events: none;
 }
 
 /* Степпер мастера: без подложки — кружки, подписи и линия между ними */
@@ -3194,21 +3172,47 @@ svg.lucide {
 .stepper__label {
   padding-right: 10px;
   background: var(--card);
+  font-size: 14.5px;
+  font-weight: 500;
 }
 
-.stepper__num {
-  box-shadow: 0 0 0 6px var(--card);
-  transition:
-    background 0.3s ease,
-    color 0.3s ease,
-    scale 0.4s var(--ease);
+.stepper__btn,
+.is-current > .stepper__btn {
+  gap: 9px;
+  color: var(--muted);
+}
+
+.is-current > .stepper__btn {
+  color: var(--ink);
+}
+
+.stepper__num,
+.is-current .stepper__num {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  font-weight: 600;
+  scale: 1;
+  box-shadow: 0 0 0 5px var(--card);
 }
 
 .is-current .stepper__num {
-  scale: 1.1;
-  box-shadow:
-    0 0 0 6px var(--card),
-    0 6px 16px rgba(154, 16, 240, 0.35);
+  background: var(--violet);
+}
+
+.is-done .stepper__num {
+  background: var(--soft-2);
+  color: var(--violet-deep);
+}
+
+.stepper__num svg {
+  width: 14px;
+  height: 14px;
+}
+
+.stepper__item:not(:last-child)::after {
+  left: 40px;
+  height: 1.5px;
 }
 
 @media (min-width: 640px) {
@@ -3220,21 +3224,14 @@ svg.lucide {
   }
 }
 
-/* Кнопка копирования: подпись перетекает (torph), ширина не прыгает */
+/* Кнопка копирования: подпись перетекает (torph), ширина — по содержимому */
 .copybtn__label {
-  display: inline-grid;
+  display: inline-block;
   text-align: left;
 }
 
-.copybtn__label > .copybtn__sizer,
 .copybtn__label > .copybtn__text {
-  grid-area: 1 / 1;
   opacity: 1 !important;
-  transition: none;
-}
-
-.copybtn__label > .copybtn__sizer {
-  visibility: hidden;
 }
 
 .toast {
@@ -3585,6 +3582,9 @@ html.js.reveal-all .chat__cards .chk {
 .step__icon,
 .safe__icon {
   transition:
+    color 0.45s ease,
+    background-color 0.45s ease,
+    box-shadow 0.45s ease,
     scale 0.45s cubic-bezier(0.2, 1.4, 0.3, 1),
     rotate 0.45s cubic-bezier(0.2, 1.4, 0.3, 1);
 }

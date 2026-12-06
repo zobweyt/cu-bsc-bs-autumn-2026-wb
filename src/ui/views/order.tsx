@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import { fmt,  Loading,  useStuckNotice,  Stuck,  ViewHead,  Track,  type OrderView,  useHostTheme } from '../shared';
+import { fmt, plural, ProductArt,  Loading,  useStuckNotice,  Stuck,  ViewHead,  Track,  type OrderView,  useHostTheme } from '../shared';
 
 function OrderDetailView() {
   const [order, setOrder] = useState<OrderView | null>(null);
@@ -37,36 +37,45 @@ function OrderDetailView() {
     }
   }
 
+  const count = order.items.reduce((n, it) => n + it.qty, 0);
+
   return (
     <>
-      <ViewHead
-        title={`Заказ ${order.id}`}
-        sub={`${order.date} · ${order.items.reduce((n, it) => n + it.qty, 0)} шт`}
-      />
+      <ViewHead title={`Заказ ${order.id}`} sub={`${order.date} · ${count} ${plural(count, ['товар', 'товара', 'товаров'])}`} />
       <div className="panel">
-        <span className="pill pill-mock">Тестовый заказ · деньги не списаны</span>
-        <p className="meta-line">Источник заказа: ассистент · оформлен на стороне WB</p>
+        <div className="status-row">
+          <div>
+            <div className="status-label">{order.stageLabel}</div>
+            <div className="status-sub">{order.eta ? `Прибудет ${order.eta}` : 'Оформлен на стороне WB'}</div>
+          </div>
+          <button className="btn-small" disabled={busy} onClick={refresh}>
+            {busy ? 'Обновляем…' : 'Обновить'}
+          </button>
+        </div>
         <Track stage={order.stage} />
-        {order.eta && (
-          <p className="meta-line">Прибудет {order.eta}</p>
-        )}
+        <span className="pill pill-mock">Тестовый заказ · деньги не списаны</span>
+      </div>
+      <div className="panel">
+        <h2>Состав заказа</h2>
         {order.items.map((it) => (
           <div className="card" key={it.id} data-flat="">
+            <ProductArt title={it.title} seed={it.id} />
             <div className="card-info">
-              <div className="card-title">
-                {it.title} × {it.qty}
+              <div className="card-title">{it.title}</div>
+              <div className="card-meta">
+                {it.qty} шт × {fmt(it.price)}
               </div>
             </div>
             <div className="price">{fmt(it.price * it.qty)}</div>
           </div>
         ))}
-        <div className="total">
-          <span>Итого</span>
-          <span className="total-value">{fmt(order.total)}</span>
+        <div className="summary">
+          <div className="summary-row summary-total">
+            <span>Итого</span>
+            <span className="total-value">{fmt(order.total)}</span>
+          </div>
         </div>
-        <button className="btn-small" disabled={busy} onClick={refresh}>
-          {busy ? '…' : 'Обновить статус'}
-        </button>
+        <p className="note">Источник заказа: ассистент · оформление, оплата и чек — на стороне WB</p>
       </div>
     </>
   );

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import { fmt, ProductArt, Loading,  useStuckNotice,  Stuck,  ViewHead,  ErrorBox,  Stepper,  type Cart,  useHostTheme } from '../shared';
+import { fmt, plural, Empty, CartIcon, CheckBadge, ProductArt, Loading,  useStuckNotice,  Stuck,  ViewHead,  ErrorBox,  Stepper,  type Cart,  useHostTheme } from '../shared';
 
 const EMPTY: Cart = { lines: [], total: 0, count: 0 };
 
@@ -66,23 +66,32 @@ function CartView() {
     }
   }
 
+  const savings = cart.lines.reduce((n, l) => n + (l.oldPrice - l.price) * l.qty, 0);
+  const showOrder = () =>
+    app!.sendMessage({ role: 'user', content: [{ type: 'text', text: `Покажи статус заказа ${doneId}.` }] });
+
   return (
     <>
       <ViewHead
         title="Корзина"
-        sub={cart.lines.length ? `${cart.count} шт на ${fmt(cart.total)}` : undefined}
+        sub={cart.lines.length ? `${cart.count} ${plural(cart.count, ['товар', 'товара', 'товаров'])} на ${fmt(cart.total)}` : undefined}
       />
       {doneId && (
-        <div className="panel">
-          <div className="muted">
-            Корзина передана в оформление WB, заказ {doneId} (тест). Статус — попросите показать заказ.
+        <div className="panel success" role="status">
+          <span className="success-icon" aria-hidden="true">
+            <CheckBadge />
+          </span>
+          <div className="success-text">
+            <b>Корзина передана в оформление WB</b>
+            <span>Заказ {doneId} · тестовый, деньги не списаны</span>
           </div>
+          <button className="btn-small" onClick={showOrder}>
+            Статус заказа
+          </button>
         </div>
       )}
       {!cart.lines.length ? (
-        <div className="panel">
-          <div className="muted">{doneId ? '' : 'Корзина пуста'}</div>
-        </div>
+        !doneId && <Empty icon={<CartIcon />} title="Корзина пуста" hint="Попросите ассистента подобрать товар — например, «беспроводная мышь до 3 000 ₽»." />
       ) : (
         <div className="panel">
           {cart.lines.map((l) => (
@@ -90,24 +99,34 @@ function CartView() {
               <ProductArt title={l.title} seed={l.id} />
               <div className="card-info">
                 <div className="card-title">{l.title}</div>
-                <div className="card-meta">{fmt(l.price)} / шт</div>
-              </div>
-              <div>
+                <div className="card-meta">
+                  {fmt(l.price)} / шт
+                  {l.oldPrice > l.price && <span className="price-old">{fmt(l.oldPrice)}</span>}
+                </div>
                 <Stepper qty={l.qty} disabled={busy} onChange={(q) => upd(l.id, q)} />
+              </div>
+              <div className="card-side">
                 <div className="price">{fmt(l.price * l.qty)}</div>
+                <button className="btn-link btn-remove" disabled={busy} onClick={() => upd(l.id, 0)} aria-label={`Убрать ${l.title} из корзины`}>
+                  Убрать
+                </button>
               </div>
             </div>
           ))}
-          <div className="savings">
-            <span>Выгода по скидкам</span>
-            <span>−{fmt(cart.lines.reduce((n, l) => n + (l.oldPrice - l.price) * l.qty, 0))}</span>
+          <div className="summary">
+            {savings > 0 && (
+              <div className="summary-row summary-save">
+                <span>Выгода по скидкам</span>
+                <span>−{fmt(savings)}</span>
+              </div>
+            )}
+            <div className="summary-row summary-total">
+              <span>Итого</span>
+              <span className="total-value">{fmt(cart.total)}</span>
+            </div>
           </div>
-          <div className="total">
-            <span>Итого</span>
-            <span className="total-value">{fmt(cart.total)}</span>
-          </div>
-          <button className="btn" disabled={busy} onClick={pay}>
-            {busy ? 'Передаём в WB…' : `Перейти к оформлению в WB · ${fmt(cart.total)}`}
+          <button className="btn btn-lg" disabled={busy} onClick={pay}>
+            {busy ? 'Передаём в WB…' : 'Перейти к оформлению в WB'}
           </button>
           <p className="note">Подтверждение, оплата и чек — на стороне WB. Тестовый режим: переход имитируется, деньги не списываются</p>
           {err && <ErrorBox message={err} />}

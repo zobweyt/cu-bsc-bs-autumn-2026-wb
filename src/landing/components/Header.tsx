@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LuMenu, LuX } from 'react-icons/lu';
-import { motion, useScroll, useSpring } from 'motion/react';
+import { motion } from 'motion/react';
 import { DISCLAIMER, NAV } from '../config';
 import { Wordmark, cx } from './ui';
 
@@ -18,9 +18,6 @@ export function Header({ active }: { active: string | null }) {
   const [stuck, setStuck] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const [hover, setHover] = useState<string | null>(null);
-  // Полоска прогресса чтения под шапкой.
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.4 });
 
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 40);
@@ -95,7 +92,6 @@ export function Header({ active }: { active: string | null }) {
           {open ? <LuX aria-hidden="true" /> : <LuMenu aria-hidden="true" />}
         </button>
       </div>
-      <motion.span className="header__progress" style={{ scaleX: progress }} aria-hidden="true" />
       <nav className="mnav" id="mobile-nav" aria-label="Разделы страницы" hidden={!open}>
         <div className="container mnav__in">
           {NAV.map((n) => (

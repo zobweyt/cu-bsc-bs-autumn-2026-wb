@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
 import type { IconType } from 'react-icons';
-import { LuBadgeCheck, LuCheck, LuCircleHelp, LuMessageCircle, LuPackage, LuShoppingCart, LuStore, LuThumbsUp, LuWallet, LuX } from 'react-icons/lu';
+import { LuBadgeCheck, LuCheck, LuCircleHelp, LuMessageCircle, LuPackage, LuShoppingCart, LuStore, LuThumbsUp, LuTruck, LuWallet, LuX } from 'react-icons/lu';
 import {
   PiApertureDuotone, PiBackpackDuotone, PiBatteryChargingDuotone, PiBootDuotone, PiCameraDuotone, PiDeviceMobileDuotone,
   PiDeviceTabletDuotone, PiDiscDuotone, PiDroneDuotone, PiGameControllerDuotone, PiHandbagDuotone, PiHardDrivesDuotone,
@@ -189,6 +189,20 @@ export const ChatIcon = (): ReactNode => <LuMessageCircle size={13} aria-hidden=
 export const WalletIcon = (): ReactNode => <LuWallet size={18} aria-hidden="true" />;
 export const BoxIcon = (): ReactNode => <LuPackage size={15} aria-hidden="true" />;
 export const ShopIcon = (): ReactNode => <LuStore size={15} aria-hidden="true" />;
+export const TruckIcon = (): ReactNode => <LuTruck size={14} aria-hidden="true" />;
+
+/** Пустое состояние: пиктограмма, заголовок и подсказка, что сказать ассистенту. */
+export function Empty({ icon, title, hint }: { icon: ReactNode; title: string; hint?: string }): ReactNode {
+  return (
+    <div className="empty">
+      <span className="empty-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <p className="empty-title">{title}</p>
+      {hint && <p className="empty-hint">{hint}</p>}
+    </div>
+  );
+}
 
 // Чипы условий покупателя: ✓ выполнено, ✗ нет, ? нет данных в карточке
 export function Checks({ checks }: { checks: Check[] }): ReactNode {
@@ -282,7 +296,7 @@ export function Stepper({
 }): ReactNode {
   return (
     <div className="stepper">
-      <button disabled={disabled} aria-label="Убавить" onClick={() => onChange(qty - 1)}>
+      <button disabled={disabled} aria-label={qty <= 1 ? 'Убрать из корзины' : 'Убавить'} onClick={() => onChange(qty - 1)}>
         −
       </button>
       <span className="qty">{qty}</span>

@@ -118,9 +118,6 @@ export function CopyButton({ text, what, label = 'Копировать', variant
       </span>
       {!iconOnly && (
         <span className="copybtn__label">
-          <span className="copybtn__sizer" aria-hidden="true">
-            Скопировано
-          </span>
           <TextMorph as="span" className="copybtn__text">
             {done ? 'Скопировано' : label}
           </TextMorph>
@@ -133,17 +130,15 @@ export function CopyButton({ text, what, label = 'Копировать', variant
 /* ── Вордмарк ────────────────────────────────────────────────────────────── */
 
 /**
- * Текстовый вордмарк: «WB» градиентом и плашка «MCP» с индикатором соединения. Официальный логотип Wildberries на лендинге
+ * Текстовый вордмарк «WB | MCP»: «WB» градиентом, черта и «MCP» моноширинным шрифтом. Официальный логотип Wildberries на лендинге
  * намеренно не используется: это концепт, а не сервис WB.
  */
 export function Wordmark({ href = '#top', tone = 'brand' }: { href?: string; tone?: 'brand' | 'white' }) {
   return (
     <a className={cx('wordmark', tone === 'white' && 'wordmark--white')} href={href} aria-label="WB MCP — в начало страницы">
       <span className="wordmark__wb">WB</span>
-      <span className="wordmark__mcp">
-        <span className="wordmark__dot" aria-hidden="true" />
-        MCP
-      </span>
+      <span className="wordmark__bar" aria-hidden="true" />
+      <span className="wordmark__mcp">MCP</span>
     </a>
   );
 }
