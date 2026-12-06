@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
-import { MessageSquareText, Plug, ShoppingBag } from 'lucide-react';
+import { LuMessageSquareText, LuPlug, LuShoppingBag } from 'react-icons/lu';
 import { SCREENS, STEPS } from '../data/content';
 import { SectionHead } from './ui';
 
-const ICONS = { plug: Plug, chat: MessageSquareText, bag: ShoppingBag } as const;
+const ICONS = { plug: LuPlug, chat: LuMessageSquareText, bag: LuShoppingBag } as const;
 
 export function HowItWorks() {
   return (
@@ -39,7 +39,7 @@ export function HowItWorks() {
             {SCREENS.map((s) => (
               <li className="screen" key={s.file}>
                 <div className="screen__frame">
-                  <img src={`./assets/${s.file}`} alt={`Скриншот прототипа: ${s.title.toLowerCase()}`} loading="lazy" decoding="async" width="1140" height="1296" />
+                  <img src={`./assets/${s.file}`} alt={`Скриншот прототипа. ${s.title}`} loading="lazy" decoding="async" width="1200" height="1500" />
                 </div>
                 <p className="screen__title">{s.title}</p>
                 <p className="screen__text">{s.text}</p>

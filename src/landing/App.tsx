@@ -8,6 +8,7 @@ import { HowItWorks } from './components/HowItWorks';
 import { Security } from './components/Security';
 import { ToastProvider } from './components/ui';
 import { Wizard } from './components/Wizard';
+import { MotionConfig } from 'motion/react';
 
 const SECTIONS = ['connect', 'features', 'security', 'faq'];
 
@@ -33,6 +34,22 @@ function useReveal() {
     );
     nodes.forEach((n) => io.observe(n));
     return () => io.disconnect();
+  }, []);
+}
+
+/** Блик на карточках: передаём координаты курсора в CSS-переменные карточки под ним. */
+function useSpotlight() {
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const el = (e.target as Element | null)?.closest<HTMLElement>('.feature, .safe__card, .step, .screen');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    return () => document.removeEventListener('pointermove', onMove);
   }, []);
 }
 
@@ -63,8 +80,10 @@ function useActiveSection(): string | null {
 
 export function App() {
   useReveal();
+  useSpotlight();
   const active = useActiveSection();
   return (
+    <MotionConfig reducedMotion="user">
     <ToastProvider>
       <a className="skip" href="#main">
         К содержанию
@@ -83,5 +102,6 @@ export function App() {
       </main>
       <Footer />
     </ToastProvider>
+    </MotionConfig>
   );
 }

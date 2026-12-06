@@ -1445,52 +1445,12 @@ svg.lucide {
 @media (min-width: 900px) {
   .screens__list {
     grid-auto-flow: row;
-    grid-template-columns: 1.16fr 0.84fr 1fr;
-    grid-template-rows: auto auto;
-    align-items: stretch;
-    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    gap: 16px;
     margin-inline: 0;
     padding: 0;
     overflow: visible;
-  }
-  .screen {
-    padding: 20px 20px 20px;
-  }
-  .screen:nth-child(1) {
-    grid-row: 1 / 3;
-  }
-  .screen:nth-child(2) {
-    grid-row: 1 / 3;
-    grid-column: 2;
-  }
-  .screen:nth-child(3) {
-    grid-column: 3;
-    grid-row: 1;
-  }
-  .screen:nth-child(4) {
-    grid-column: 3;
-    grid-row: 2;
-  }
-  .screen__frame {
-    flex: 1;
-    max-height: none;
-    min-height: 0;
-    background: #fff;
-  }
-  /* длинная карточка товара обрезается снизу по высоте ряда, остальные видны целиком */
-  .screen:nth-child(2) .screen__frame img {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-  }
-  .screen:nth-child(2) .screen__frame::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 72px;
-    background: linear-gradient(to top, #fff, rgba(255, 255, 255, 0));
   }
 }
 
@@ -3053,14 +3013,598 @@ svg.lucide {
   }
 }
 
+/* ═══ Вторая итерация: вордмарк, навигация без подложек, «дорогие» анимации ═══ */
+
+/* Вордмарк: «WB» градиентом + плашка «MCP» с индикатором соединения */
+.wordmark {
+  gap: 9px;
+}
+
+.wordmark__wb {
+  font-size: 31px;
+  background-size: 220% 100%;
+  animation: grad-pan 7s ease-in-out infinite alternate;
+}
+
+.wordmark__mcp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(31, 26, 43, 0.18);
+  transition: background-color 0.3s ease;
+}
+
+.wordmark:hover .wordmark__mcp {
+  background: var(--violet-deep);
+}
+
+.wordmark__dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.wordmark__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: ping 2.4s var(--ease) infinite;
+}
+
+.wordmark--white .wordmark__wb {
+  background: none;
+  color: #fff;
+  animation: none;
+}
+
+.wordmark--white .wordmark__mcp {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+@keyframes grad-pan {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* Навигация: без подложек, одна черта переезжает между пунктами */
+.nav {
+  gap: 6px;
+}
+
+.nav__link,
+.nav__link:hover,
+.nav__link[aria-current='true'] {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+}
+
+.nav__link:hover,
+.nav__link[aria-current='true'] {
+  color: var(--ink);
+}
+
+.nav__line {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2.5px;
+  border-radius: 3px;
+  background: var(--grad);
+}
+
+.header {
+  position: sticky;
+}
+
+.header__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--grad);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* Степпер мастера: без подложки — кружки, подписи и линия между ними */
+.stepper {
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.stepper__item,
+.stepper__item.is-current {
+  position: relative;
+  flex: 1 1 0;
+}
+
+.stepper__item:last-child {
+  flex: 0 0 auto;
+}
+
+.stepper__btn,
+.is-current > .stepper__btn {
+  justify-content: flex-start;
+  width: auto;
+  min-height: 44px;
+  padding: 4px 12px 4px 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  position: relative;
+  z-index: 1;
+}
+
+.stepper__item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 46px;
+  right: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--violet) 0 50%, #e5dcf3 50% 100%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  transition: background-position 0.6s var(--ease);
+}
+
+.stepper__item.is-done:not(:last-child)::after {
+  background-position: 0 0;
+}
+
+.stepper__label {
+  padding-right: 10px;
+  background: var(--card);
+}
+
+.stepper__num {
+  box-shadow: 0 0 0 6px var(--card);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    scale 0.4s var(--ease);
+}
+
+.is-current .stepper__num {
+  scale: 1.1;
+  box-shadow:
+    0 0 0 6px var(--card),
+    0 6px 16px rgba(154, 16, 240, 0.35);
+}
+
+@media (min-width: 640px) {
+  .stepper__item:not(:last-child)::after {
+    left: 0;
+  }
+  .stepper__item:last-child .stepper__label {
+    padding-right: 0;
+  }
+}
+
+/* Кнопка копирования: подпись перетекает (torph), ширина не прыгает */
+.copybtn__label {
+  display: inline-grid;
+  text-align: left;
+}
+
+.copybtn__label > .copybtn__sizer,
+.copybtn__label > .copybtn__text {
+  grid-area: 1 / 1;
+  opacity: 1 !important;
+  transition: none;
+}
+
+.copybtn__label > .copybtn__sizer {
+  visibility: hidden;
+}
+
+.toast {
+  animation: none;
+}
+
+/* Мастер: панель и плитки двигает motion */
+.wz__panel {
+  animation: none;
+}
+
+.tile:hover {
+  translate: none;
+}
+
+.logo--img {
+  overflow: hidden;
+  padding: 7px;
+}
+
+.logo--img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.logo--border {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 4px 12px rgba(31, 26, 43, 0.08);
+}
+
+.wz__nav .btn {
+  max-width: 100%;
+  white-space: normal;
+}
+
+@media (max-width: 479px) {
+  .code__bar {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .code__label {
+    flex: 1 1 100%;
+    order: 2;
+    padding-bottom: 2px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .code__bar .copybtn {
+    margin-left: auto;
+  }
+}
+
+/* Скриншоты прототипа: одинаковые рамки */
+.screen__frame {
+  max-height: none;
+  aspect-ratio: 4 / 5;
+  background: #fff;
+}
+
+.screen__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: scale 0.6s var(--ease);
+}
+
+.screen:hover .screen__frame img {
+  scale: 1.04;
+}
+
+.verify__shot img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Hero: слой сфер следует за курсором, градиент «дышит» */
+.hero__orbs {
+  position: absolute;
+  inset: -40px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero__card {
+  background-size:
+    140% 140%,
+    140% 140%,
+    100% 100%;
+  animation: hero-breathe 14s ease-in-out infinite alternate;
+}
+
+@keyframes hero-breathe {
+  from {
+    background-position:
+      0% 0%,
+      100% 100%,
+      0 0;
+  }
+  to {
+    background-position:
+      40% 30%,
+      60% 70%,
+      0 0;
+  }
+}
+
+.hero__visual {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hero__word {
+  display: inline-block;
+}
+
+.eyebrow__who {
+  font-weight: 700;
+}
+
+html.js .hero__rise,
+html.js .hero__word {
+  animation: hero-rise 0.9s var(--ease) both;
+  animation-delay: calc(var(--i) * 80ms + 80ms);
+}
+
+html.js .hero__word {
+  animation-name: hero-word;
+  animation-duration: 1s;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(8px);
+  }
+}
+
+@keyframes hero-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em) rotate(4deg) scale(0.96);
+    filter: blur(12px);
+  }
+}
+
+/* Чат в hero проигрывается по шагам (фазы выставляет ChatMock) */
+.chat__in {
+  animation: none;
+}
+
+html.js .chat__in,
+html.js .chat__cards .pcard,
+html.js .chat__cards .chk {
+  transition:
+    opacity 0.55s var(--ease),
+    transform 0.7s cubic-bezier(0.2, 1.3, 0.3, 1),
+    filter 0.55s var(--ease);
+}
+
+html.js .chat__in:not(.is-on) {
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  filter: blur(6px);
+}
+
+html.js .chat__user.chat__in:not(.is-on) {
+  transform: translate(18px, 10px) scale(0.9);
+  transform-origin: 100% 100%;
+}
+
+html.js .chat__cards:not(.is-on) .pcard {
+  opacity: 0;
+  transform: translateY(22px) scale(0.94);
+  filter: blur(6px);
+}
+
+html.js .chat__cards.is-on .pcard {
+  transition-delay: calc(var(--i) * 130ms);
+}
+
+html.js .chat__cards:not(.is-on) .chk {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+html.js .chat__cards.is-on .chk {
+  transition-delay: calc(var(--i) * 130ms + var(--k) * 90ms + 380ms);
+}
+
+html.js.reveal-all .chat__in,
+html.js.reveal-all .chat__cards .pcard,
+html.js.reveal-all .chat__cards .chk {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.chat__thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.chat__dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.chat__dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: dot 1.1s ease-in-out infinite;
+}
+
+.chat__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.chat__dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+.chat__tool.is-busy {
+  background: linear-gradient(90deg, var(--muted) 0 35%, var(--accent) 50%, var(--muted) 65% 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.3s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+.chat__checkout {
+  position: relative;
+  overflow: hidden;
+}
+
+.chat__checkout::after,
+.btn--sheen::after,
+.btn--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 32%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.chat__cta.is-on .chat__checkout::after {
+  animation: sheen 3.6s var(--ease) 0.9s infinite;
+}
+
+.btn--sheen,
+.btn--primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn--sheen::after {
+  background: linear-gradient(90deg, transparent, rgba(167, 58, 253, 0.22), transparent);
+  animation: sheen 4.2s var(--ease) 2s infinite;
+}
+
+.btn--primary:not(:disabled):hover::after {
+  animation: sheen 0.9s var(--ease);
+}
+
+@keyframes sheen {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  35%,
+  100% {
+    transform: translateX(460%) skewX(-20deg);
+  }
+}
+
+/* Карточки: мягкий блик под курсором (координаты выставляет App) */
+.feature,
+.safe__card,
+.step,
+.screen {
+  position: relative;
+  isolation: isolate;
+}
+
+.feature::after,
+.safe__card::after,
+.step::after,
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(167, 58, 253, 0.13), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.safe__card::after {
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.14), transparent 70%);
+}
+
+.feature:hover::after,
+.safe__card:hover::after,
+.step:hover::after,
+.screen:hover::after {
+  opacity: 1;
+}
+
+.feature__icon,
+.step__icon,
+.safe__icon {
+  transition:
+    scale 0.45s cubic-bezier(0.2, 1.4, 0.3, 1),
+    rotate 0.45s cubic-bezier(0.2, 1.4, 0.3, 1);
+}
+
+.feature:hover .feature__icon,
+.step:hover .step__icon,
+.safe__card:hover .safe__icon {
+  scale: 1.1;
+  rotate: -6deg;
+}
+
 /* ── Появление при скролле ─────────────────────────────────────────────── */
 
 /* Один общий transition: `transform` — появление, `translate` — hover-подъём карточек. */
 [data-reveal] {
   --rd: calc(var(--d, 0) * 90ms);
   transition:
-    opacity 0.75s var(--ease) var(--rd),
-    transform 0.75s var(--ease) var(--rd),
+    opacity 0.9s var(--ease) var(--rd),
+    transform 0.9s var(--ease) var(--rd),
+    filter 0.9s var(--ease) var(--rd),
     translate 0.25s ease,
     box-shadow 0.25s ease,
     background-color 0.25s ease;
@@ -3068,13 +3612,15 @@ svg.lucide {
 
 html.js [data-reveal] {
   opacity: 0;
-  transform: translateY(26px);
+  transform: translateY(32px) scale(0.98);
+  filter: blur(10px);
 }
 
 html.js [data-reveal='in'],
 html.js.reveal-all [data-reveal] {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3091,6 +3637,7 @@ html.js.reveal-all [data-reveal] {
   html.js [data-reveal] {
     opacity: 1;
     transform: none;
+    filter: none;
   }
   .orb {
     animation: none !important;
@@ -3105,5 +3652,6 @@ html.js.reveal-all [data-reveal] {
   html.js [data-reveal] {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }

@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { LuCheck, LuCopy } from 'react-icons/lu';
+import { AnimatePresence, motion } from 'motion/react';
+import { TextMorph } from 'torph/react';
 import { GLYPHS, type GlyphName } from '../data/glyphs';
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
@@ -8,7 +10,9 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
 
 /* ── Копирование ─────────────────────────────────────────────────────────── */
 
-export async function copyText(text: string): Promise<boolean> {
+export async function copyText(raw: string): Promise<boolean> {
+  // В вёрстке суммы держатся неразрывными пробелами — в буфер кладём обычные.
+  const text = raw.replace(/\u00a0/g, ' ');
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
@@ -48,12 +52,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={notify}>
       {children}
       <div className="toast-region" role="status" aria-live="polite">
-        {toast && (
-          <div key={toast.id} className="toast">
-            <Check aria-hidden="true" />
-            {toast.text}
-          </div>
-        )}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              key={toast.id}
+              className="toast"
+              initial={{ opacity: 0, y: 24, scale: 0.9, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: 12, scale: 0.94, filter: 'blur(4px)' }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+            >
+              <LuCheck aria-hidden="true" />
+              {toast.text}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </ToastCtx.Provider>
   );
@@ -100,13 +113,17 @@ export function CopyButton({ text, what, label = 'Копировать', variant
       aria-label={what ? `${label} ${what}` : iconOnly ? label : undefined}
     >
       <span className="copybtn__icon" aria-hidden="true">
-        <Copy className="copybtn__copy" />
-        <Check className="copybtn__check" />
+        <LuCopy className="copybtn__copy" />
+        <LuCheck className="copybtn__check" />
       </span>
       {!iconOnly && (
         <span className="copybtn__label">
-          <span aria-hidden={done}>{label}</span>
-          <span aria-hidden={!done}>Скопировано</span>
+          <span className="copybtn__sizer" aria-hidden="true">
+            Скопировано
+          </span>
+          <TextMorph as="span" className="copybtn__text">
+            {done ? 'Скопировано' : label}
+          </TextMorph>
         </span>
       )}
     </button>
@@ -116,15 +133,17 @@ export function CopyButton({ text, what, label = 'Копировать', variant
 /* ── Вордмарк ────────────────────────────────────────────────────────────── */
 
 /**
- * Текстовый вордмарк «WB | MCP». Официальный логотип Wildberries на лендинге
+ * Текстовый вордмарк: «WB» градиентом и плашка «MCP» с индикатором соединения. Официальный логотип Wildberries на лендинге
  * намеренно не используется: это концепт, а не сервис WB.
  */
 export function Wordmark({ href = '#top', tone = 'brand' }: { href?: string; tone?: 'brand' | 'white' }) {
   return (
     <a className={cx('wordmark', tone === 'white' && 'wordmark--white')} href={href} aria-label="WB MCP — в начало страницы">
       <span className="wordmark__wb">WB</span>
-      <span className="wordmark__bar" aria-hidden="true" />
-      <span className="wordmark__mcp">MCP</span>
+      <span className="wordmark__mcp">
+        <span className="wordmark__dot" aria-hidden="true" />
+        MCP
+      </span>
     </a>
   );
 }
@@ -133,7 +152,8 @@ export function Wordmark({ href = '#top', tone = 'brand' }: { href?: string; ton
 
 export type Logo =
   | { kind: 'glyph'; glyph: GlyphName; bg: string; fg: string; border?: boolean }
-  | { kind: 'mono'; text: string; bg: string; fg: string; border?: boolean };
+  | { kind: 'mono'; text: string; bg: string; fg: string; border?: boolean }
+  | { kind: 'img'; src: string; bg: string; fg: string; border?: boolean };
 
 export function LogoBadge({ logo, size = 'md' }: { logo: Logo; size?: 'md' | 'lg' }) {
   const style = { background: logo.bg, color: logo.fg };
@@ -144,6 +164,13 @@ export function LogoBadge({ logo, size = 'md' }: { logo: Logo; size?: 'md' | 'lg
         <svg viewBox="0 0 24 24" focusable="false">
           <path d={GLYPHS[logo.glyph]} fill="currentColor" />
         </svg>
+      </span>
+    );
+  }
+  if (logo.kind === 'img') {
+    return (
+      <span className={cx(cls, 'logo--img')} style={style} aria-hidden="true">
+        <img src={logo.src} alt="" width="96" height="96" decoding="async" />
       </span>
     );
   }

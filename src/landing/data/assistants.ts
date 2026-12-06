@@ -45,7 +45,7 @@ export const ASSISTANTS: Assistant[] = [
     id: 'gigaagent',
     name: 'ГигаАгент',
     sub: 'Сбер',
-    logo: { kind: 'mono', text: 'Г', bg: 'linear-gradient(135deg, #21A038 0%, #12B5A6 100%)', fg: '#fff' },
+    logo: { kind: 'img', src: './assets/gigaagent.png', bg: '#fff', fg: '#1f1a2b', border: true },
     status: 'soon',
     verified: 'principle',
     steps: [],
@@ -63,7 +63,7 @@ export const ASSISTANTS: Assistant[] = [
       'На тарифе Free можно добавить один свой коннектор. В Team и Enterprise коннектор добавляет владелец организации.',
     steps: [
       {
-        text: 'Откройте **Customize → Connectors**. В приложении: **Customize** в боковой панели, затем **Connectors**. Или сразу перейдите по адресу `claude.ai/customize/connectors`.',
+        text: 'Откройте **Customize → Connectors** или сразу перейдите на `claude.ai/customize/connectors`.',
       },
       { text: 'Нажмите **Add**, затем **Add custom connector**.' },
       { text: 'Вставьте адрес сервера и нажмите **Continue**:', code: MCP_URL, codeLabel: 'Адрес MCP-сервера' },
@@ -203,7 +203,7 @@ export const ASSISTANTS: Assistant[] = [
       { text: 'Нажмите **Add custom** и выберите **Add MCP connector**.' },
       { text: 'Введите название `WB` и адрес сервера:', code: MCP_URL, codeLabel: 'Адрес MCP-сервера' },
       { text: 'В блоке **Advanced** выберите **Authentication: None** и **Transport: Streamable HTTP**.' },
-      { text: 'Отметьте, что понимаете риски своих коннекторов, и нажмите **Add**.' },
+      { text: 'Поставьте галочку о том, что понимаете риски сторонних коннекторов, и нажмите **Add**.' },
       { text: 'Убедитесь, что коннектор WB включён на странице **Plugins**.' },
     ],
   },

@@ -1,4 +1,4 @@
-import { BatteryFull, Camera, Flashlight, Signal, Wifi } from 'lucide-react';
+import { LuBatteryFull, LuCamera, LuFlashlight, LuSignal, LuWifi } from 'react-icons/lu';
 
 const NOTE = 'Макет для презентации · концепт студенческого проекта ЦУ · не является официальным материалом WB';
 
@@ -19,9 +19,9 @@ export function MockPush() {
               <span className="lock__carrier" />
               <span className="lock__island" />
               <span className="lock__sys">
-                <Signal />
-                <Wifi />
-                <BatteryFull />
+                <LuSignal />
+                <LuWifi />
+                <LuBatteryFull />
               </span>
             </div>
             <p className="lock__date">понедельник, 14 декабря</p>
@@ -42,10 +42,10 @@ export function MockPush() {
 
             <div className="lock__actions" aria-hidden="true">
               <span>
-                <Flashlight />
+                <LuFlashlight />
               </span>
               <span>
-                <Camera />
+                <LuCamera />
               </span>
             </div>
             <span className="lock__home" aria-hidden="true" />

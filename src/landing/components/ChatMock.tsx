@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react';
-import { ArrowUp, Check, Plus, ShoppingBag, Sparkles, X } from 'lucide-react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { TextMorph } from 'torph/react';
+import { LuArrowUp, LuCheck, LuPlus, LuShoppingBag, LuSparkles, LuX } from 'react-icons/lu';
 
 // Данные карточек — из ответа прототипа на этот же запрос в тестовом каталоге:
 // под все три условия товара нет, ассистент показывает три ближайших.
@@ -72,13 +73,46 @@ export function MouseArt({ tone, id }: { tone: keyof typeof TONES; id: string })
   );
 }
 
-/** Живой мок окна ассистента в hero: запрос, честный ответ, три карточки. */
+const FOLLOW_UPS = [
+  'Что изменится, если поднять бюджет до 4\u00a0000\u00a0₽?',
+  'Сравни первые два варианта',
+  'Положи ClickMate в корзину',
+  'А есть такая же, но с Bluetooth?',
+];
+
+/** Момент (мс от старта), когда появляется каждая часть диалога. */
+const TIMELINE = [350, 1100, 2500, 2950, 4300];
+const DONE = TIMELINE.length;
+
+/**
+ * Живой мок окна ассистента в hero: запрос, «думает», честный ответ, три карточки.
+ * В готовом HTML диалог показан целиком; после загрузки он проигрывается по шагам.
+ */
 export function ChatMock() {
+  // phase: сколько частей диалога уже показано. На сервере и без анимаций — все.
+  const [phase, setPhase] = useState(DONE);
+  const [hint, setHint] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setPhase(0);
+    const timers = TIMELINE.map((ms, i) => window.setTimeout(() => setPhase(i + 1), ms));
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
+
+  useEffect(() => {
+    if (phase < DONE || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => setHint((h) => (h + 1) % FOLLOW_UPS.length), 3600);
+    return () => window.clearInterval(t);
+  }, [phase]);
+
+  const on = (n: number) => (phase >= n ? ' is-on' : '');
+
   return (
     <figure className="chat" aria-label="Пример диалога: ассистент подбирает мышь в каталоге WB">
       <div className="chat__bar">
         <span className="chat__avatar" aria-hidden="true">
-          <Sparkles />
+          <LuSparkles />
         </span>
         <span className="chat__who">
           <span className="chat__name">ИИ-ассистент</span>
@@ -91,21 +125,30 @@ export function ChatMock() {
       </div>
 
       <div className="chat__body">
-        <p className="chat__user chat__in" style={{ '--i': 0 } as CSSProperties}>
-          Нужна беспроводная бесшумная мышь до 3 000 ₽
-        </p>
+        <p className={'chat__user chat__in' + on(1)}>Нужна беспроводная бесшумная мышь до 3&nbsp;000&nbsp;₽</p>
 
-        <div className="chat__answer chat__in" style={{ '--i': 1 } as CSSProperties}>
-          <p className="chat__text">
-            Под все три условия в каталоге ничего нет. Ближе всего — ClickMate: беспроводная и бесшумная, но дороже
-            бюджета на 490 ₽.
-          </p>
-          <p className="chat__tool">WB · search_products</p>
+        <div className={'chat__answer chat__in' + on(2)}>
+          {phase === 2 ? (
+            <p className="chat__thinking" aria-hidden="true">
+              <span className="chat__dots">
+                <i />
+                <i />
+                <i />
+              </span>
+              Ищу в каталоге WB
+            </p>
+          ) : (
+            <p className="chat__text">
+              Под все три условия в каталоге ничего нет. Ближе всего — ClickMate: беспроводная и бесшумная, но дороже
+              бюджета на 490&nbsp;₽.
+            </p>
+          )}
+          <p className={'chat__tool' + (phase === 2 ? ' is-busy' : '')}>WB · search_products</p>
         </div>
 
-        <ul className="chat__cards chat__in" style={{ '--i': 2 } as CSSProperties}>
+        <ul className={'chat__cards' + on(4)}>
           {PRODUCTS.map((p, i) => (
-            <li className="pcard" key={p.name}>
+            <li className="pcard" key={p.name} style={{ '--i': i } as CSSProperties}>
               <div className={`pcard__img pcard__img--${p.tone}`}>
                 <MouseArt tone={p.tone} id={`m${i}`} />
               </div>
@@ -117,9 +160,9 @@ export function ChatMock() {
                   <b>{p.brand}</b> / {p.name}
                 </p>
                 <ul className="pcard__checks">
-                  {p.checks.map((c) => (
-                    <li key={c.text} className={c.ok ? 'chk chk--ok' : 'chk chk--no'}>
-                      {c.ok ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
+                  {p.checks.map((c, k) => (
+                    <li key={c.text} className={c.ok ? 'chk chk--ok' : 'chk chk--no'} style={{ '--k': k } as CSSProperties}>
+                      {c.ok ? <LuCheck aria-hidden="true" /> : <LuX aria-hidden="true" />}
                       <span className="sr-only">{c.ok ? 'Выполнено: ' : 'Не выполнено: '}</span>
                       {c.text}
                     </li>
@@ -130,9 +173,9 @@ export function ChatMock() {
           ))}
         </ul>
 
-        <div className="chat__cta chat__in" style={{ '--i': 3 } as CSSProperties}>
+        <div className={'chat__cta chat__in' + on(5)}>
           <span className="chat__checkout">
-            <ShoppingBag aria-hidden="true" />
+            <LuShoppingBag aria-hidden="true" />
             Перейти к оформлению в WB
           </span>
           <p className="chat__fine">Подтверждение, оплата и чек — на стороне WB</p>
@@ -140,10 +183,12 @@ export function ChatMock() {
       </div>
 
       <div className="chat__input" aria-hidden="true">
-        <Plus />
-        <span>Что изменится, если поднять бюджет до 4 000 ₽?</span>
+        <LuPlus />
+        <TextMorph as="span" className="chat__hint">
+          {FOLLOW_UPS[hint]}
+        </TextMorph>
         <span className="chat__send">
-          <ArrowUp />
+          <LuArrowUp />
         </span>
       </div>
     </figure>

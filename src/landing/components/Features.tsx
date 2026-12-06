@@ -1,15 +1,15 @@
 import type { CSSProperties } from 'react';
-import { Check, Copy, FileSearch, MessageCircleHeart, PackageCheck, ShoppingCart, SlidersHorizontal, Table2 } from 'lucide-react';
+import { LuCheck, LuCopy, LuFileSearch, LuMessageCircleHeart, LuPackageCheck, LuShoppingCart, LuSlidersHorizontal, LuTable2 } from 'react-icons/lu';
 import { FEATURES, PROMPTS } from '../data/content';
 import { SectionHead, cx, useCopy } from './ui';
 
 const ICONS = {
-  sliders: SlidersHorizontal,
-  honest: MessageCircleHeart,
-  source: FileSearch,
-  table: Table2,
-  cart: ShoppingCart,
-  checkout: PackageCheck,
+  sliders: LuSlidersHorizontal,
+  honest: LuMessageCircleHeart,
+  source: LuFileSearch,
+  table: LuTable2,
+  cart: LuShoppingCart,
+  checkout: LuPackageCheck,
 } as const;
 
 function PromptChip({ text }: { text: string }) {
@@ -18,7 +18,7 @@ function PromptChip({ text }: { text: string }) {
     <button type="button" className={cx('chip', done && 'is-done')} onClick={() => copy(text)} aria-label={`Скопировать запрос: ${text}`}>
       <span className="chip__text">{text}</span>
       <span className="chip__icon" aria-hidden="true">
-        {done ? <Check /> : <Copy />}
+        {done ? <LuCheck /> : <LuCopy />}
       </span>
     </button>
   );

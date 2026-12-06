@@ -87,6 +87,8 @@ curl -X POST https://<деплой>/reset -H "Authorization: Bearer $RESET_TOKEN
   `data/assistants.ts` — инструкции по ассистентам (с пометкой, что сверено в
   документации); `data/content.ts` — тексты разделов; `components/`, `styles/`,
   `mocks/` — вёрстка.
+- Скриншоты виджетов (`docs/screens/`): `bun scripts/ui-preview.tsx http://localhost:3000` собирает
+  вьюхи с подменённым хостом и настоящими данными тулов в `dist/ui-preview/`.
 - Скриншоты для слайдов: запустить сервер и выполнить
   `node scripts/landing-shots.cjs http://localhost:3000` — файлы лягут в
   `landing-shots/`, заодно обновится `src/landing/public/og.png`.

@@ -11,6 +11,7 @@ import {
   ThumbUp,
   CartIcon,
   Checks,
+  ProductArt,
   Loading,
   Stuck,
   ViewHead,
@@ -79,13 +80,13 @@ function SearchView() {
         </div>
       )}
       <div className="product-grid">
-        {products.map((p) => {
+        {products.map((p, i) => {
           const done = !!added[p.id];
           const loading = !!busy[p.id];
           return (
-            <div className={'product-card' + (exact ? '' : ' product-card-near')} key={p.id}>
+            <div className={'product-card' + (exact ? '' : ' product-card-near')} key={p.id} style={{ animationDelay: i * 70 + 'ms' }}>
               <div className="product-media">
-                <img src={p.image} alt={p.title} />
+                <ProductArt title={p.title} seed={p.id} />
                 <span className="badge-discount">−{p.discount}%</span>
               </div>
               <div className="product-body">

@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
-import { CreditCard, Database, EyeOff, FlaskConical, Power, ThumbsUp } from 'lucide-react';
+import { LuCreditCard, LuDatabase, LuEyeOff, LuFlaskConical, LuPower, LuThumbsUp } from 'react-icons/lu';
 import { LIMITS, SECURITY } from '../data/content';
 import { Orbs } from './Hero';
 
-const ICONS = { card: CreditCard, eyeoff: EyeOff, confirm: ThumbsUp, database: Database, power: Power } as const;
+const ICONS = { card: LuCreditCard, eyeoff: LuEyeOff, confirm: LuThumbsUp, database: LuDatabase, power: LuPower } as const;
 
 export function Security() {
   return (
@@ -39,7 +39,7 @@ export function Security() {
         <div className="limits" id="limits" data-reveal="">
           <div className="limits__head">
             <span className="limits__icon" aria-hidden="true">
-              <FlaskConical />
+              <LuFlaskConical />
             </span>
             <div>
               <h3 className="limits__title">Ограничения беты</h3>

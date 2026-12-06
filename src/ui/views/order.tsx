@@ -44,14 +44,14 @@ function OrderDetailView() {
         sub={`${order.date} · ${order.items.reduce((n, it) => n + it.qty, 0)} шт`}
       />
       <div className="panel">
-        <span className="pill pill-mock">MOCK · деньги не списаны</span>
+        <span className="pill pill-mock">Тестовый заказ · деньги не списаны</span>
         <p className="meta-line">Источник заказа: ассистент · оформлен на стороне WB</p>
         <Track stage={order.stage} />
         {order.eta && (
           <p className="meta-line">Прибудет {order.eta}</p>
         )}
         {order.items.map((it) => (
-          <div className="card" key={it.id} style={{ margin: '8px 0 0', boxShadow: 'none', padding: '9px 0' }}>
+          <div className="card" key={it.id} data-flat="">
             <div className="card-info">
               <div className="card-title">
                 {it.title} × {it.qty}

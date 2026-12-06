@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { LuArrowRight, LuChevronDown } from 'react-icons/lu';
 import { MCP_URL } from '../config';
 import { FAQ } from '../data/content';
 import { Orbs } from './Hero';
@@ -19,7 +19,7 @@ export function Faq() {
           <p className="shead__lead">Коротко о том, что спрашивают чаще всего.</p>
           <a className="faq__more" href="#limits">
             Что пока не работает
-            <ArrowRight aria-hidden="true" />
+            <LuArrowRight aria-hidden="true" />
           </a>
         </div>
         <div className="faq__list" data-reveal="">
@@ -38,7 +38,7 @@ export function Faq() {
                   >
                     <span>{item.q}</span>
                     <span className="qa__chev" aria-hidden="true">
-                      <ChevronDown />
+                      <LuChevronDown />
                     </span>
                   </button>
                 </h3>
@@ -78,7 +78,7 @@ export function Cta() {
               </div>
               <a className="btn btn--white btn--lg" href="#connect">
                 К инструкции
-                <ArrowRight aria-hidden="true" />
+                <LuArrowRight aria-hidden="true" />
               </a>
             </div>
           </div>

@@ -1,6 +1,15 @@
 // Общие типы данных тулов, хелперы и мелкие компоненты гостевых вьюх.
 import { useEffect, useState, type ReactNode } from 'react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
+import type { IconType } from 'react-icons';
+import { LuBadgeCheck, LuCheck, LuCircleHelp, LuMessageCircle, LuPackage, LuShoppingCart, LuStore, LuThumbsUp, LuWallet, LuX } from 'react-icons/lu';
+import {
+  PiApertureDuotone, PiBackpackDuotone, PiBatteryChargingDuotone, PiBootDuotone, PiCameraDuotone, PiDeviceMobileDuotone,
+  PiDeviceTabletDuotone, PiDiscDuotone, PiDroneDuotone, PiGameControllerDuotone, PiHandbagDuotone, PiHardDrivesDuotone,
+  PiHeadphonesDuotone, PiKeyboardDuotone, PiLampDuotone, PiLaptopDuotone, PiLegoDuotone, PiMicrophoneDuotone,
+  PiMonitorDuotone, PiMouseSimpleDuotone, PiPackageDuotone, PiPantsDuotone, PiScooterDuotone, PiSneakerDuotone,
+  PiSoccerBallDuotone, PiSpeakerHighDuotone, PiTShirtDuotone, PiTelevisionDuotone, PiUsbDuotone, PiWatchDuotone, PiWebcamDuotone,
+} from 'react-icons/pi';
 
 export type Spec = { key: string; label: string; value: string };
 export type Check = { condition: string; ok: boolean | null; detail: string };
@@ -98,9 +107,61 @@ export function plural(n: number, forms: [string, string, string]): string {
 export function ViewHead({ title, sub }: { title: string; sub?: string }): ReactNode {
   return (
     <div className="view-head">
-      <h2 className="view-title">{title}</h2>
-      {sub && <p className="view-sub">{sub}</p>}
+      <span className="view-mark" aria-hidden="true">
+        WB
+      </span>
+      <div className="view-headtext">
+        <h2 className="view-title">{title}</h2>
+        {sub && <p className="view-sub">{sub}</p>}
+      </div>
+      <span className="view-tag">тестовый каталог</span>
     </div>
+  );
+}
+
+// Иллюстрация товара. В тестовом каталоге фотографий нет (в данных — цветные
+// заглушки), поэтому вьюха рисует пиктограмму категории по названию товара.
+const ART: [RegExp, IconType][] = [
+  [/мыш|трекбол/i, PiMouseSimpleDuotone],
+  [/клавиатур/i, PiKeyboardDuotone],
+  [/монитор|экран/i, PiMonitorDuotone],
+  [/наушник|гарнитур/i, PiHeadphonesDuotone],
+  [/колонк|саундбар/i, PiSpeakerHighDuotone],
+  [/микрофон/i, PiMicrophoneDuotone],
+  [/винил/i, PiDiscDuotone],
+  [/ноутбук|ультрабук/i, PiLaptopDuotone],
+  [/планшет/i, PiDeviceTabletDuotone],
+  [/смартфон|телефон|чехол|стекло|держатель|селфи/i, PiDeviceMobileDuotone],
+  [/часы|браслет/i, PiWatchDuotone],
+  [/веб-камер/i, PiWebcamDuotone],
+  [/квадрокоптер|дрон/i, PiDroneDuotone],
+  [/объектив/i, PiApertureDuotone],
+  [/камер|фотоаппарат|штатив/i, PiCameraDuotone],
+  [/рюкзак/i, PiBackpackDuotone],
+  [/сумк/i, PiHandbagDuotone],
+  [/кроссовк/i, PiSneakerDuotone],
+  [/ботинк/i, PiBootDuotone],
+  [/футболк|худи|куртк/i, PiTShirtDuotone],
+  [/джинс|брюк/i, PiPantsDuotone],
+  [/самокат/i, PiScooterDuotone],
+  [/мяч/i, PiSoccerBallDuotone],
+  [/конструктор/i, PiLegoDuotone],
+  [/игров|геймпад/i, PiGameControllerDuotone],
+  [/powerbank|заряд|аккумулятор/i, PiBatteryChargingDuotone],
+  [/usb|кабель|хаб|док-станц|картридер/i, PiUsbDuotone],
+  [/диск|карта памяти|ssd/i, PiHardDrivesDuotone],
+  [/ламп|свет/i, PiLampDuotone],
+  [/телевизор|приставк/i, PiTelevisionDuotone],
+];
+
+export function ProductArt({ title, seed, className }: { title: string; seed: string; className?: string }): ReactNode {
+  const Icon = ART.find(([re]) => re.test(title))?.[1] ?? PiPackageDuotone;
+  let h = 0;
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return (
+    <span className={'art art-' + (h % 5) + (className ? ' ' + className : '')} role="img" aria-label={title}>
+      <Icon aria-hidden="true" />
+    </span>
   );
 }
 
@@ -121,71 +182,13 @@ export function Star(): ReactNode {
   );
 }
 
-export function CartIcon(): ReactNode {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 4h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.3H18a1.5 1.5 0 0 0 1.5-1.2L21 8H6" />
-      <circle cx="9.5" cy="20" r="1.3" />
-      <circle cx="17" cy="20" r="1.3" />
-    </svg>
-  );
-}
-
-export function CheckBadge(): ReactNode {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" fill="#2f80ed" />
-      <path d="M8.5 12.2l2.4 2.4 4.6-5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function ThumbUp(): ReactNode {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm2 9h7.6a2 2 0 0 0 2-2.4l-1.2-5.2a2 2 0 0 0-2-1.6H9.7l.7-3.9a1.7 1.7 0 0 0-3.3-.7L5 11l4 9z" />
-    </svg>
-  );
-}
-
-export function ChatIcon(): ReactNode {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z" />
-    </svg>
-  );
-}
-
-export function WalletIcon(): ReactNode {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2" />
-      <rect x="3" y="7" width="18" height="11" rx="2" />
-      <circle cx="16.5" cy="12.5" r="1.2" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-export function BoxIcon(): ReactNode {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 7.5L12 3.5l8.5 4L12 11.5z" />
-      <path d="M3.5 7.5V16.5L12 20.5l8.5-4V7.5" />
-      <path d="M12 11.5V20.5" />
-    </svg>
-  );
-}
-
-export function ShopIcon(): ReactNode {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 9l1.5-5h13L20 9" />
-      <path d="M4 9v11h16V9" />
-      <path d="M4 9h16" />
-      <path d="M9.5 20v-6h5v6" />
-    </svg>
-  );
-}
+export const CartIcon = (): ReactNode => <LuShoppingCart size={16} aria-hidden="true" />;
+export const CheckBadge = (): ReactNode => <LuBadgeCheck size={14} aria-hidden="true" />;
+export const ThumbUp = (): ReactNode => <LuThumbsUp size={12} aria-hidden="true" />;
+export const ChatIcon = (): ReactNode => <LuMessageCircle size={13} aria-hidden="true" />;
+export const WalletIcon = (): ReactNode => <LuWallet size={18} aria-hidden="true" />;
+export const BoxIcon = (): ReactNode => <LuPackage size={15} aria-hidden="true" />;
+export const ShopIcon = (): ReactNode => <LuStore size={15} aria-hidden="true" />;
 
 // Чипы условий покупателя: ✓ выполнено, ✗ нет, ? нет данных в карточке
 export function Checks({ checks }: { checks: Check[] }): ReactNode {
@@ -198,7 +201,8 @@ export function Checks({ checks }: { checks: Check[] }): ReactNode {
           className={'check ' + (c.ok === true ? 'check-ok' : c.ok === false ? 'check-fail' : 'check-unknown')}
           title={c.detail}
         >
-          {c.ok === true ? '✓' : c.ok === false ? '✗' : '?'} {c.ok === true ? c.condition : c.detail}
+          {c.ok === true ? <LuCheck aria-label="выполнено:" /> : c.ok === false ? <LuX aria-label="не выполнено:" /> : <LuCircleHelp aria-label="нет данных:" />}
+          <span>{c.ok === true ? c.condition : c.detail}</span>
         </li>
       ))}
     </ul>
@@ -206,7 +210,14 @@ export function Checks({ checks }: { checks: Check[] }): ReactNode {
 }
 
 export function Loading({ text = 'Загрузка…' }: { text?: string }): ReactNode {
-  return <div className="muted">{text}</div>;
+  return (
+    <div className="loading" role="status">
+      <span className="loading-dot" />
+      <span className="loading-dot" />
+      <span className="loading-dot" />
+      <span className="loading-text">{text}</span>
+    </div>
+  );
 }
 
 // Тема вьюхи: по умолчанию её выбирает сам браузер через

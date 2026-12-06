@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import { fmt, Loading,  useStuckNotice,  Stuck,  ViewHead,  ErrorBox,  Stepper,  type Cart,  useHostTheme } from '../shared';
+import { fmt, ProductArt, Loading,  useStuckNotice,  Stuck,  ViewHead,  ErrorBox,  Stepper,  type Cart,  useHostTheme } from '../shared';
 
 const EMPTY: Cart = { lines: [], total: 0, count: 0 };
 
@@ -86,8 +86,8 @@ function CartView() {
       ) : (
         <div className="panel">
           {cart.lines.map((l) => (
-            <div className="card" key={l.id} style={{ margin: 0, boxShadow: 'none', padding: '10px 0' }}>
-              <img src={l.image} alt="" />
+            <div className="card" key={l.id} data-flat="">
+              <ProductArt title={l.title} seed={l.id} />
               <div className="card-info">
                 <div className="card-title">{l.title}</div>
                 <div className="card-meta">{fmt(l.price)} / шт</div>

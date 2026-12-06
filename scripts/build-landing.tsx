@@ -78,7 +78,7 @@ const appHtml = renderToString(<App />);
 // До загрузки бандла помечаем <html class="js">: скрытые до скролла блоки
 // появятся анимацией. Если скрипт так и не запустился — показываем всё через 4 с.
 const bootScript =
-  "<script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('reveal-all')},4000)</script>";
+  "<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__wbApp)document.documentElement.classList.add('reveal-all')},4000)</script>";
 
 await Bun.write(
   `${OUT}/index.html`,

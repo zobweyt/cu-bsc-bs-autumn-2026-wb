@@ -4,7 +4,8 @@
 //   node scripts/landing-shots.cjs [http://localhost:3000]
 // Результат: landing-shots/*.png и src/landing/public/og.png (после — пересобрать лендинг).
 const { chromium } = require('playwright');
-const { mkdirSync } = require('node:fs');
+const { mkdirSync, existsSync } = require('node:fs');
+const path = require('node:path');
 
 const BASE = process.argv[2] || 'http://localhost:3000';
 const OUT = 'landing-shots';
@@ -22,13 +23,29 @@ async function settle(page) {
     await Promise.all(Array.from(document.images, (img) => (img.complete ? null : new Promise((r) => (img.onload = img.onerror = r)))));
     await document.fonts.ready;
   });
-  await page.waitForTimeout(1700);
+  await page.waitForTimeout(4200);
 }
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   const errors = [];
+
+  // Скриншоты виджетов MCP для лендинга и README: docs/screens/*.png.
+  // Источник — dist/ui-preview (собирает `bun scripts/ui-preview.tsx <адрес сервера>`).
+  const preview = path.resolve('dist/ui-preview');
+  if (existsSync(preview) && (!only || 'screens'.includes(only))) {
+    const ctx = await browser.newContext({ viewport: { width: 480, height: 600 }, deviceScaleFactor: 2.5, locale: 'ru-RU' });
+    const page = await ctx.newPage();
+    const names = { search: '01_search', product: '02_product', cart: '03_cart', order: '04_order', stats: '05_stats' };
+    for (const [view, file] of Object.entries(names)) {
+      await page.goto('file://' + path.join(preview, view + '.html'));
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(1300);
+      await page.screenshot({ path: `docs/screens/${file}.png`, clip: { x: 0, y: 0, width: 480, height: 600 } });
+    }
+    await ctx.close();
+  }
 
   async function open(path, viewport, scale = 2) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, locale: 'ru-RU' });

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import { fmt, fmtRating, deliveryDate, plural, Star, ThumbUp, CheckBadge, ChatIcon, BoxIcon, ShopIcon, Stock, Loading, Stuck, ErrorBox, useStuckNotice, useHostTheme, type Product } from '../shared';
+import { fmt, fmtRating, deliveryDate, ProductArt, plural, Star, ThumbUp, CheckBadge, ChatIcon, BoxIcon, ShopIcon, Stock, Loading, Stuck, ErrorBox, useStuckNotice, useHostTheme, type Product } from '../shared';
 
 function ProductView() {
   const [product, setProduct] = useState<Product | null>(null);
@@ -84,7 +84,7 @@ function ProductView() {
     <>
       <p className="crumbs">Главная / {product.tags[0] ?? 'Каталог'}</p>
       <div className="panel product-detail">
-        <img src={product.image} alt={product.title} />
+        <ProductArt title={product.title} seed={product.id} className="art-hero" />
         <div className="brand-row">
           <span className="brand-pill">{product.brand}</span>
           <span className="brand-pill">

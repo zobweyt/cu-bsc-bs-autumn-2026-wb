@@ -1,4 +1,4 @@
-import { Check, Heart, MapPin, Search, ShoppingCart, User, X } from 'lucide-react';
+import { LuCheck, LuHeart, LuMapPin, LuSearch, LuShoppingCart, LuUser, LuX } from 'react-icons/lu';
 import { MouseArt } from '../components/ChatMock';
 import { WbLogo } from './WbLogo';
 
@@ -21,14 +21,14 @@ function Scene({ small }: { small?: boolean }) {
           {!small && <p className="scene__name">TravelMouse / Мышь для ноутбука</p>}
           <ul className="scene__checks">
             <li className="ok">
-              <Check /> беспроводная
+              <LuCheck /> беспроводная
             </li>
             <li className="ok">
-              <Check /> до 3 000 ₽
+              <LuCheck /> до 3 000 ₽
             </li>
             {!small && (
               <li className="no">
-                <X /> не бесшумная
+                <LuX /> не бесшумная
               </li>
             )}
           </ul>
@@ -80,20 +80,20 @@ export function MockBanner() {
           <div className="site__bar">
             <WbLogo className="site__logo" />
             <div className="site__search">
-              <Search aria-hidden="true" />
+              <LuSearch aria-hidden="true" />
               <span>Найти на Wildberries</span>
             </div>
             <ul className="site__icons" aria-hidden="true">
               <li>
-                <MapPin />
+                <LuMapPin />
                 Адреса
               </li>
               <li>
-                <User />
+                <LuUser />
                 Войти
               </li>
               <li>
-                <ShoppingCart />
+                <LuShoppingCart />
                 Корзина
               </li>
             </ul>
@@ -110,10 +110,10 @@ export function MockBanner() {
         <div className="app" id="ctx-mobile">
           <div className="app__bar">
             <div className="app__search">
-              <Search aria-hidden="true" />
+              <LuSearch aria-hidden="true" />
               <span>Найти на Wildberries</span>
             </div>
-            <Heart aria-hidden="true" />
+            <LuHeart aria-hidden="true" />
           </div>
           <Banner size="mobile" />
           <div className="app__body">

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Check, CircleDashed, Info, RotateCcw } from 'lucide-react';
+import { LuArrowLeft, LuArrowRight, LuBadgeCheck, LuBookOpen, LuCheck, LuCircleDashed, LuInfo, LuRotateCcw } from 'react-icons/lu';
+import { motion } from 'motion/react';
 import { FIRST_PROMPT, SELF_CONNECT_PROMPT } from '../config';
 import { ASSISTANTS, OTHER, findAssistant, type Assistant, type Step } from '../data/assistants';
 import { CodeBlock, CopyButton, LogoBadge, PromptBlock, SectionHead, cx, rich } from './ui';
@@ -10,9 +11,9 @@ const STEP_LABELS = ['Ассистент', 'Инструкция', 'Провер
 
 /** Насколько точно инструкция сверена с документацией ассистента — говорим об этом прямо. */
 const VERIFIED_NOTE: Record<Assistant['verified'], string> = {
-  docs: 'Шаги сверены с официальной документацией ассистента — декабрь 2026.',
+  docs: 'Шаги сверены с официальной документацией или исходниками официального репозитория — декабрь 2026.',
   excerpt:
-    'Шаги собраны по официальной справке ассистента. Интерфейс там меняется часто: если пункт называется иначе, сверьтесь с документацией.',
+    'Шаги взяты из выдержек официальной справки и руководств: страницу целиком открыть не удалось, названия пунктов могли измениться — сверьтесь с документацией.',
   principle: 'Здесь только общий принцип: точные названия пунктов меню смотрите в документации ассистента.',
 };
 
@@ -20,7 +21,7 @@ const VERIFIED_NOTE: Record<Assistant['verified'], string> = {
 function parseHash(hash: string): { id: string; step: StepNo } | null {
   const m = hash.match(/^#connect\/([a-z0-9-]+)(\/check)?$/);
   if (!m || !findAssistant(m[1])) return null;
-  return { id: m[1], step: m[2] ? 3 : 2 };
+  return { id: m[1], step: m[2] && findAssistant(m[1])?.status !== 'soon' ? 3 : 2 };
 }
 
 function buildHash(id: string | null, step: StepNo): string {
@@ -67,9 +68,9 @@ function Instruction({ a }: { a: Assistant }) {
     return (
       <div className="soon">
         <span className="badge badge--soon">Скоро</span>
-        <h4 className="soon__title">После размещения в каталоге плагинов</h4>
+        <h4 className="soon__title">Нужно размещение в каталоге плагинов</h4>
         <p className="soon__text">
-          После публикации WB в каталоге плагинов ГигаАгента достаточно найти «WB» и нажать «Подключить».
+          Когда WB разместят в каталоге плагинов ГигаАгента, достаточно будет найти «WB» и нажать «Подключить».
         </p>
         <button type="button" className="btn btn--primary" disabled>
           Подключить
@@ -82,12 +83,12 @@ function Instruction({ a }: { a: Assistant }) {
   return (
     <>
       <p className={cx('checked', `checked--${a.verified}`)}>
-        {a.verified === 'docs' ? <BadgeCheck aria-hidden="true" /> : <Info aria-hidden="true" />}
+        {a.verified === 'docs' ? <LuBadgeCheck aria-hidden="true" /> : <LuInfo aria-hidden="true" />}
         <span>{VERIFIED_NOTE[a.verified]}</span>
       </p>
       {a.requirement && (
         <p className="req">
-          <Info aria-hidden="true" />
+          <LuInfo aria-hidden="true" />
           <span>{rich(a.requirement)}</span>
         </p>
       )}
@@ -113,18 +114,18 @@ function Verify() {
         <h4 className="verify__title">Что должно получиться</h4>
         <ul className="verify__list">
           <li>
-            <Check aria-hidden="true" />
+            <LuCheck aria-hidden="true" />
             <span>Ассистент обратится к WB и покажет до трёх товаров.</span>
           </li>
           <li>
-            <Check aria-hidden="true" />
+            <LuCheck aria-hidden="true" />
             <span>
               У каждого товара отмечены ваши условия: <b className="mark mark--ok">✓</b> выполнено,{' '}
               <b className="mark mark--no">✗</b> не выполнено или <b className="mark mark--na">нет данных</b>.
             </span>
           </li>
           <li>
-            <Check aria-hidden="true" />
+            <LuCheck aria-hidden="true" />
             <span>
               В тестовом каталоге нет мыши под все три условия сразу — ассистент честно скажет об этом и покажет
               ближайшие варианты.
@@ -132,7 +133,7 @@ function Verify() {
           </li>
         </ul>
         <p className="verify__fail">
-          <CircleDashed aria-hidden="true" />
+          <LuCircleDashed aria-hidden="true" />
           <span>
             Ассистент отвечает без карточек и ссылается на интернет? Проверьте, что коннектор WB включён в этом чате, и
             попросите прямо: «Найди в WB…».
@@ -140,7 +141,7 @@ function Verify() {
         </p>
       </div>
       <figure className="verify__shot">
-        <img src="./assets/01_search.png" alt="Ожидаемый ответ: три карточки с отметками условий" loading="lazy" decoding="async" width="1140" height="1296" />
+        <img src="./assets/01_search.png" alt="Ожидаемый ответ: три карточки с отметками условий" loading="lazy" decoding="async" width="1200" height="1500" />
         <figcaption>Так выглядит ответ в прототипе</figcaption>
       </figure>
     </div>
@@ -154,6 +155,8 @@ export function Wizard() {
   const cardRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
   const userMoved = useRef(false);
+  // Панель шага въезжает со стороны, куда идёт пользователь; первый показ — без анимации.
+  const dir = useRef(0);
   const a = findAssistant(aid);
 
   useEffect(() => {
@@ -192,10 +195,13 @@ export function Wizard() {
   const go = useCallback((next: StepNo, id?: string | null) => {
     userMoved.current = true;
     if (id !== undefined) setAid(id);
-    setStep(next);
+    setStep((prev) => {
+      dir.current = next >= prev ? 1 : -1;
+      return next;
+    });
   }, []);
 
-  const canNext = step === 1 ? Boolean(a) : step === 2;
+  const canNext = step === 1 ? Boolean(a) : step === 2 && a?.status !== 'soon';
   const titles: Record<StepNo, string> = {
     1: 'Выберите ассистента',
     2: a ? (a.id === 'other' ? 'Общий способ подключения' : `${a.name}: как подключить`) : 'Инструкция',
@@ -209,14 +215,14 @@ export function Wizard() {
           id="connect-title"
           eyebrow="Подключение"
           title="Подключите WB за пару минут"
-          lead="Выберите своего ассистента — покажем точные шаги. Адрес сервера один для всех."
+          lead="Выберите своего ассистента — покажем шаги подключения. Адрес сервера один для всех."
         />
 
         <div className="wz" ref={cardRef} data-reveal="">
           <ol className="stepper" aria-label="Шаги подключения">
             {STEP_LABELS.map((label, i) => {
               const n = (i + 1) as StepNo;
-              const disabled = n > 1 && !a;
+              const disabled = (n > 1 && !a) || (n === 3 && a?.status === 'soon');
               const state = n === step ? 'current' : n < step ? 'done' : 'todo';
               return (
                 <li className={cx('stepper__item', `is-${state}`)} key={label}>
@@ -228,7 +234,7 @@ export function Wizard() {
                     aria-current={n === step ? 'step' : undefined}
                   >
                     <span className="stepper__num" aria-hidden="true">
-                      {state === 'done' ? <Check /> : n}
+                      {state === 'done' ? <LuCheck /> : n}
                     </span>
                     <span className="stepper__label">
                       <span className="sr-only">Шаг {n}: </span>
@@ -240,7 +246,13 @@ export function Wizard() {
             })}
           </ol>
 
-          <div className="wz__panel" key={`${step}-${aid ?? ''}`}>
+          <motion.div
+            className="wz__panel"
+            key={`${step}-${aid ?? ''}`}
+            initial={dir.current ? { opacity: 0, x: 36 * dir.current, filter: 'blur(8px)' } : false}
+            animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+            transition={{ type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }}
+          >
             <div className="wz__head">
               {step === 2 && a && <LogoBadge logo={a.logo} size="lg" />}
               <div className="wz__headtext">
@@ -251,7 +263,7 @@ export function Wizard() {
               </div>
               {step === 2 && a?.docUrl && (
                 <a className="doclink" href={a.docUrl} target="_blank" rel="noopener noreferrer">
-                  <BookOpen aria-hidden="true" />
+                  <LuBookOpen aria-hidden="true" />
                   Документация ассистента
                   <span className="sr-only"> (откроется в новой вкладке)</span>
                 </a>
@@ -261,13 +273,21 @@ export function Wizard() {
             {step === 1 && (
               <>
                 <ul className="tiles">
-                  {ASSISTANTS.map((it) => (
-                    <li key={it.id}>
-                      <button
+                  {ASSISTANTS.map((it, i) => (
+                    <motion.li
+                      key={it.id}
+                      initial={dir.current ? { opacity: 0, y: 14, scale: 0.96 } : false}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 320, damping: 26, delay: i * 0.035 }}
+                    >
+                      <motion.button
                         type="button"
                         className={cx('tile', aid === it.id && 'is-selected')}
                         aria-pressed={aid === it.id}
                         onClick={() => go(2, it.id)}
+                        whileHover={{ y: -4 }}
+                        whileTap={{ scale: 0.97 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                       >
                         <LogoBadge logo={it.logo} />
                         <span className="tile__text">
@@ -276,10 +296,10 @@ export function Wizard() {
                         </span>
                         {it.status === 'soon' && <span className="badge badge--soon tile__badge">Скоро</span>}
                         <span className="tile__check" aria-hidden="true">
-                          <Check />
+                          <LuCheck />
                         </span>
-                      </button>
-                    </li>
+                      </motion.button>
+                    </motion.li>
                   ))}
                   <li className="tiles__wide">
                     <button
@@ -293,7 +313,7 @@ export function Wizard() {
                         <span className="tile__name">Другой ассистент</span>
                         <span className="tile__sub">Общий способ — или попросите ассистента подключить WB самому</span>
                       </span>
-                      <ArrowRight className="tile__arrow" aria-hidden="true" />
+                      <LuArrowRight className="tile__arrow" aria-hidden="true" />
                     </button>
                   </li>
                 </ul>
@@ -302,29 +322,34 @@ export function Wizard() {
 
             {step === 2 && a && <Instruction a={a} />}
             {step === 3 && <Verify />}
-          </div>
+          </motion.div>
 
           <p className="wz__beta">
-            <Info aria-hidden="true" />
+            <LuInfo aria-hidden="true" />
             <span>
-              Это бета: вход в аккаунт WB пока не нужен и не поддерживается — он появится после согласования с WB.
+              Это бета: вход в аккаунт WB пока не нужен и не поддерживается — вход запланирован на следующий этап, после согласования с WB.
               Заказы в бете тестовые, деньги не списываются.
             </span>
           </p>
 
           <div className="wz__nav">
             <button type="button" className="btn btn--ghost" onClick={() => go((step - 1) as StepNo)} disabled={step === 1}>
-              <ArrowLeft aria-hidden="true" />
+              <LuArrowLeft aria-hidden="true" />
               Назад
             </button>
-            {step < 3 ? (
+            {step === 2 && a?.status === 'soon' ? (
+              <button type="button" className="btn btn--primary" onClick={() => go(1)}>
+                Выбрать другого ассистента
+                <LuArrowRight aria-hidden="true" />
+              </button>
+            ) : step < 3 ? (
               <button type="button" className="btn btn--primary" onClick={() => go((step + 1) as StepNo)} disabled={!canNext}>
-                {step === 2 && a?.status === 'soon' ? 'Что проверить после подключения' : 'Далее'}
-                <ArrowRight aria-hidden="true" />
+                Далее
+                <LuArrowRight aria-hidden="true" />
               </button>
             ) : (
               <button type="button" className="btn btn--soft" onClick={() => go(1)}>
-                <RotateCcw aria-hidden="true" />
+                <LuRotateCcw aria-hidden="true" />
                 Выбрать другого ассистента
               </button>
             )}
