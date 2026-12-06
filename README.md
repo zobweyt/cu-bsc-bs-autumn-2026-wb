@@ -91,7 +91,7 @@ curl -X POST https://<деплой>/reset -H "Authorization: Bearer $RESET_TOKEN
   вьюхи с подменённым хостом и настоящими данными тулов в `dist/ui-preview/`.
 - Скриншоты для слайдов: запустить сервер и выполнить
   `node scripts/landing-shots.cjs http://localhost:3000` — файлы лягут в
-  `landing-shots/`, заодно обновится `src/landing/public/og.png`.
+  `docs/landing-shots/`, заодно обновится `src/landing/public/og.png`.
 
 ## Ограничения прототипа
 

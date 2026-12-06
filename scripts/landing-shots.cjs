@@ -2,13 +2,13 @@
 // Нужен запущенный сервер и Playwright с Chromium (в проект не входит):
 //   PORT=3000 bun run start &
 //   node scripts/landing-shots.cjs [http://localhost:3000]
-// Результат: landing-shots/*.png и src/landing/public/og.png (после — пересобрать лендинг).
+// Результат: docs/landing-shots/*.png и src/landing/public/og.png (после — пересобрать лендинг).
 const { chromium } = require('playwright');
 const { mkdirSync, existsSync } = require('node:fs');
 const path = require('node:path');
 
 const BASE = process.argv[2] || 'http://localhost:3000';
-const OUT = 'landing-shots';
+const OUT = 'docs/landing-shots';
 const only = process.argv[3]; // необязательный фильтр по имени файла
 
 /** Прокрутить страницу до конца, чтобы сработали появления блоков и догрузились картинки. */

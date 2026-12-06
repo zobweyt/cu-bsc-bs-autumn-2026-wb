@@ -8,7 +8,7 @@ export const MCP_URL = `${SITE_URL}/mcp`;
 export const MCP_NAME = 'wb';
 export const REPO_URL = 'https://github.com/zobweyt/cu-bsc-bs-autumn-2026-wb';
 
-export const TITLE = 'WB | MCP — каталог Wildberries в вашем ИИ-ассистенте';
+export const TITLE = 'MCP WB — заказ товаров через ИИ-ассистента';
 export const DESCRIPTION =
   'Подключите каталог WB к ИИ-ассистенту: опишите задачу своими словами — ассистент подберёт товары, покажет, какие условия выполнены, и передаст корзину в оформление WB. Бета на тестовом каталоге.';
 
