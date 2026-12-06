@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { TextMorph } from 'torph/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { findAssistant } from '../data/assistants';
@@ -105,6 +105,7 @@ export function ChatMock() {
   const [phase, setPhase] = useState(DONE);
   const [hint, setHint] = useState(0);
   const [host, setHost] = useState(0);
+  const figRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     // До этого момента диалог скрыт стилями (html.js:not(.app)), чтобы готовый HTML не мигал перед проигрыванием.
@@ -115,8 +116,30 @@ export function ChatMock() {
     }
     setPhase(0);
     requestAnimationFrame(() => root.classList.add('app'));
-    const timers = TIMELINE.map((ms, i) => window.setTimeout(() => setPhase(i + 1), ms));
-    return () => timers.forEach((t) => window.clearTimeout(t));
+    // Диалог проигрывается один раз — когда окно чата действительно попало на экран
+    // (на телефоне оно ниже первого экрана).
+    let timers: number[] = [];
+    const play = () => {
+      timers = TIMELINE.map((ms, i) => window.setTimeout(() => setPhase(i + 1), ms));
+    };
+    const el = figRef.current;
+    if (!el || !('IntersectionObserver' in window)) {
+      play();
+      return () => timers.forEach((t) => window.clearTimeout(t));
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        play();
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+    };
   }, []);
 
   useEffect(() => {
@@ -132,7 +155,7 @@ export function ChatMock() {
   const on = (n: number) => (phase >= n ? ' is-on' : '');
 
   return (
-    <figure className="chat" aria-label="Пример диалога в стороннем ИИ-ассистенте: он подбирает мышь в каталоге WB">
+    <figure className="chat" ref={figRef} aria-label="Пример диалога в стороннем ИИ-ассистенте: он подбирает мышь в каталоге WB">
       <div className="chat__bar">
         <span className="chat__avatar" aria-hidden="true">
           <AnimatePresence initial={false} mode="popLayout">
