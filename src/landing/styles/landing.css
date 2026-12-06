@@ -3914,18 +3914,18 @@ kbd,
 
 /* Тост уже на экране, а скопировали ещё раз — он подпрыгивает */
 .toast.is-bump {
-  animation: toast-bump 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation: toast-bump 0.36s ease-out both;
 }
 
 @keyframes toast-bump {
   0% {
     transform: none;
   }
-  35% {
-    transform: translateY(-12px) scale(1.07);
+  40% {
+    transform: translateY(-4px) scale(1.025);
   }
-  70% {
-    transform: translateY(2px) scale(0.98);
+  75% {
+    transform: translateY(1px) scale(0.995);
   }
   100% {
     transform: none;
@@ -4536,4 +4536,49 @@ html.js.reveal-all .limits .receipt__stamp {
 .dev__note a:hover,
 .faq__more:hover {
   color: var(--violet-deep);
+}
+
+/* Метка перед карточкой мастера — цель штатной прокрутки */
+.wz__anchor {
+  display: block;
+  height: 0;
+}
+
+/* Галерея экранов на телефоне: листается пальцем, полосы прокрутки не видно */
+@media (max-width: 899px) {
+  .screens__list,
+  .screens__row,
+  .screens ul {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .screens__list::-webkit-scrollbar,
+  .screens__row::-webkit-scrollbar,
+  .screens ul::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Ссылка внутри текста инструкции: без подчёркивания, при наведении — прозрачность */
+.tlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--violet-deep);
+  font-weight: 600;
+  white-space: nowrap;
+  -webkit-user-select: text;
+  user-select: text;
+  transition: opacity 0.2s ease;
+}
+
+.tlink svg {
+  width: 0.95em;
+  height: 0.95em;
+  stroke-width: 2.4;
+}
+
+.tlink:hover {
+  opacity: 0.6;
 }

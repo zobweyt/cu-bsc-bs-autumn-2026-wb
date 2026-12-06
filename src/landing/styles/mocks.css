@@ -1071,3 +1071,99 @@ svg {
   background: rgba(255, 255, 255, 0.85);
   translate: -50% 0;
 }
+
+/* ═══ iPhone: экран блокировки в духе Liquid Glass ═══
+   Часы — высокие «стеклянные» цифры, уведомление и кнопки — прозрачное стекло
+   с бликом по кромке; текст на стекле светлый. */
+.ios__date {
+  margin-top: 36px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.ios__time {
+  margin-top: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'SF Pro Display', Inter, sans-serif;
+  font-size: 112px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  /* высокие цифры, как на экране блокировки с растянутыми часами */
+  transform: scaleY(1.42);
+  transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.8) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.6px rgba(255, 255, 255, 0.55);
+  filter: drop-shadow(0 6px 18px rgba(20, 0, 50, 0.25));
+}
+
+.ipush,
+.ipush__under,
+.ios__actions span {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.1) 45%, rgba(255, 255, 255, 0.18) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
+  backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 10px 30px rgba(10, 0, 30, 0.28);
+}
+
+.ipush {
+  border-radius: 28px;
+  padding: 14px 16px 14px 14px;
+  color: #fff;
+}
+
+.ipush .appicon {
+  border-radius: 11px;
+  box-shadow: 0 2px 8px rgba(20, 0, 50, 0.3);
+}
+
+.ipush__when {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.ipush__text {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ipush__under {
+  height: 12px;
+  margin: -2px 22px 0;
+  border-radius: 0 0 22px 22px;
+  opacity: 0.6;
+}
+
+.ios__count {
+  display: table;
+  margin: 12px auto 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  font-size: 13.5px;
+  color: #fff;
+}
+
+.ios__actions {
+  left: 40px;
+  right: 40px;
+  bottom: 42px;
+}
+
+.ios__actions span {
+  width: 54px;
+  height: 54px;
+}
+
+.ios__stack {
+  bottom: 122px;
+}

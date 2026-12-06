@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { LuCheck, LuCopy } from 'react-icons/lu';
+import { LuArrowUpRight, LuCheck, LuCopy } from 'react-icons/lu';
 import { AnimatePresence, motion } from 'motion/react';
 import { TextMorph } from 'torph/react';
 import { WebHaptics } from 'web-haptics';
@@ -215,12 +215,22 @@ export function GlyphIcon({ name, className }: { name: GlyphName; className?: st
   );
 }
 
-/* ── Мини-разметка в текстах: **жирный** и `код` ─────────────────────────── */
+/* ── Мини-разметка в текстах: **жирный**, `код` и [ссылка](https://…) ────── */
 
 export function rich(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^)\s]+\))/g).map((part, i) => {
     if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (part.startsWith('`')) return <code key={i}>{part.slice(1, -1)}</code>;
+    const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
+    if (link) {
+      return (
+        <a key={i} className="tlink" href={link[2]} target="_blank" rel="noopener noreferrer">
+          {link[1]}
+          <LuArrowUpRight aria-hidden="true" />
+          <span className="sr-only"> (откроется в новой вкладке)</span>
+        </a>
+      );
+    }
     return part;
   });
 }

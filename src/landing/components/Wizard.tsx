@@ -151,25 +151,21 @@ function Verify() {
 }
 
 /**
- * Ставит карточку мастера под шапку — на том же расстоянии, что и якоря разделов.
- * Положение считаем по offsetTop: на него не влияет transform от анимации появления.
+ * Ставит карточку мастера под шапку штатной прокруткой браузера (scrollIntoView):
+ * отступ от шапки берётся из scroll-padding-top страницы, как у якорей разделов.
+ * Целью служит пустая метка перед карточкой — на неё не влияет анимация появления.
  */
-function scrollToCard(card: HTMLElement | null, instant = false) {
-  if (!card) return;
-  let y = 0;
-  for (let el: HTMLElement | null = card; el; el = el.offsetParent as HTMLElement | null) y += el.offsetTop;
-  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 93;
-  const target = Math.max(0, y - pad);
-  if (Math.abs(window.scrollY - target) <= 4) return;
+function scrollToCard(anchor: HTMLElement | null, instant = false) {
+  if (!anchor) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: target, behavior: instant || reduce ? 'auto' : 'smooth' });
+  anchor.scrollIntoView({ block: 'start', behavior: instant || reduce ? 'auto' : 'smooth' });
 }
 
 export function Wizard() {
   // На сервере и при гидрации — всегда шаг 1 без выбора; хэш читаем после монтирования.
   const [aid, setAid] = useState<string | null>(null);
   const [step, setStep] = useState<StepNo>(1);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
   const userMoved = useRef(false);
   // Панель шага въезжает со стороны, куда идёт пользователь; первый показ — без анимации.
@@ -183,7 +179,7 @@ export function Wizard() {
       setAid(parsed.id);
       setStep(parsed.step);
       // У «#connect/…» нет элемента с таким id — прокручиваем к карточке мастера сами.
-      const scroll = () => scrollToCard(cardRef.current, initial);
+      const scroll = () => scrollToCard(anchorRef.current, initial);
       if (initial) requestAnimationFrame(scroll);
       else scroll();
     };
@@ -200,7 +196,7 @@ export function Wizard() {
     const hash = buildHash(aid, step);
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
     headRef.current?.focus({ preventScroll: true });
-    scrollToCard(cardRef.current);
+    scrollToCard(anchorRef.current);
   }, [aid, step]);
 
   const go = useCallback((next: StepNo, id?: string | null) => {
@@ -229,7 +225,8 @@ export function Wizard() {
           lead="Выберите своего ассистента — покажем шаги подключения. Адрес сервера один для всех."
         />
 
-        <div className="wz" ref={cardRef} data-reveal="">
+        <span className="wz__anchor" ref={anchorRef} aria-hidden="true" />
+        <div className="wz" data-reveal="">
           <ol className="stepper" aria-label="Шаги подключения">
             {STEP_LABELS.map((label, i) => {
               const n = (i + 1) as StepNo;

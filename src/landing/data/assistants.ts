@@ -63,7 +63,7 @@ export const ASSISTANTS: Assistant[] = [
       'На тарифе Free можно добавить один свой коннектор. В Team и Enterprise коннектор добавляет владелец организации.',
     steps: [
       {
-        text: 'Откройте **Customize → Connectors** или сразу перейдите на `claude.ai/customize/connectors`.',
+        text: 'Откройте в Claude раздел [Customize → Connectors](https://claude.ai/customize/connectors).',
       },
       { text: 'Нажмите **Add**, затем **Add custom connector**.' },
       { text: 'Вставьте адрес сервера и нажмите **Continue**:', code: MCP_URL, codeLabel: 'Адрес MCP-сервера' },
@@ -123,7 +123,7 @@ export const ASSISTANTS: Assistant[] = [
     requirement:
       'Свои MCP-серверы в ChatGPT есть не на всех тарифах. По справке OpenAI — в Business, Enterprise и Edu, на Pro с ограничениями. Актуальные условия — в документации.',
     steps: [
-      { text: 'Откройте ChatGPT в браузере и перейдите в раздел **Plugins**.' },
+      { text: 'Откройте [ChatGPT](https://chatgpt.com) в браузере и перейдите в раздел **Plugins**.' },
       { text: 'Нажмите **+** и выберите **Add custom MCP server**.' },
       { text: 'Введите название `WB`, а в поле **Server URL** — адрес сервера:', code: MCP_URL, codeLabel: 'Адрес MCP-сервера' },
       { text: 'В поле **Authentication** выберите **No authentication**.' },
@@ -199,7 +199,7 @@ export const ASSISTANTS: Assistant[] = [
     docUrl: 'https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors',
     requirement: 'По справке Perplexity, свои коннекторы доступны на тарифах Pro, Max и Enterprise.',
     steps: [
-      { text: 'Откройте perplexity.ai и перейдите в раздел **Plugins** в боковой панели.' },
+      { text: 'Откройте [Perplexity](https://www.perplexity.ai) и перейдите в раздел **Plugins** в боковой панели.' },
       { text: 'Нажмите **Add custom** и выберите **Add MCP connector**.' },
       { text: 'Введите название `WB` и адрес сервера:', code: MCP_URL, codeLabel: 'Адрес MCP-сервера' },
       { text: 'В блоке **Advanced** выберите **Authentication: None** и **Transport: Streamable HTTP**.' },
@@ -217,7 +217,7 @@ export const ASSISTANTS: Assistant[] = [
     verified: 'excerpt',
     docUrl: 'https://docs.x.ai/grok/connectors',
     steps: [
-      { text: 'Откройте `grok.com/connectors` и войдите в аккаунт.' },
+      { text: 'Откройте страницу [grok.com/connectors](https://grok.com/connectors) и войдите в аккаунт.' },
       { text: 'Нажмите **New Connector** и выберите **Custom**.' },
       {
         text: 'Вставьте адрес MCP-сервера. Вход на сервере не требуется:',
