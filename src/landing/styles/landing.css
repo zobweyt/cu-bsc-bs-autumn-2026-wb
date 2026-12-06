@@ -3357,6 +3357,47 @@ svg.lucide {
   }
 }
 
+/* На десктопе карточка hero целиком помещается в экран: если окно низкое,
+   вся карточка пропорционально уменьшается (zoom от высоты окна). */
+@media (min-width: 1000px) {
+  .hero__card {
+    --hero-h: 860;
+    --fit: tan(atan2(100svh - 138px, var(--hero-h) * 1px));
+    zoom: clamp(0.6, var(--fit), 1);
+  }
+}
+
+@media (min-width: 1200px) {
+  .hero__card {
+    --hero-h: 812;
+  }
+}
+
+/* Аватар в моке чата — логотип ассистента, меняется вместе с названием */
+.chat__avatar {
+  position: relative;
+  background: none;
+}
+
+.chat__logo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.chat__logo .logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.chat__logo .logo svg {
+  width: 21px;
+  height: 21px;
+}
+
 .hero__visual {
   transform-style: preserve-3d;
   will-change: transform;

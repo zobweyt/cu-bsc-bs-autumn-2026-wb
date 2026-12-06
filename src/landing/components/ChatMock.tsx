@@ -1,6 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { TextMorph } from 'torph/react';
-import { LuArrowUp, LuCheck, LuPlus, LuShoppingBag, LuSparkles, LuX } from 'react-icons/lu';
+import { AnimatePresence, motion } from 'motion/react';
+import { findAssistant } from '../data/assistants';
+import { LogoBadge } from './ui';
+import { LuArrowUp, LuCheck, LuPlus, LuShoppingBag, LuX } from 'react-icons/lu';
 
 // Данные карточек — из ответа прототипа на этот же запрос в тестовом каталоге:
 // под все три условия товара нет, ассистент показывает три ближайших.
@@ -74,7 +77,7 @@ export function MouseArt({ tone, id }: { tone: keyof typeof TONES; id: string })
 }
 
 /** Окно в моке — чат стороннего ассистента, а не интерфейс WB: показываем это названием. */
-const CHAT_HOSTS = ['Claude', 'ChatGPT', 'Perplexity', 'Grok'];
+const CHAT_HOSTS = ['claude', 'chatgpt', 'perplexity', 'grok'].map((id) => findAssistant(id)!);
 
 const FOLLOW_UPS = [
   'Что изменится, если поднять бюджет до 4\u00a0000\u00a0₽?',
@@ -120,11 +123,22 @@ export function ChatMock() {
     <figure className="chat" aria-label="Пример диалога в стороннем ИИ-ассистенте: он подбирает мышь в каталоге WB">
       <div className="chat__bar">
         <span className="chat__avatar" aria-hidden="true">
-          <LuSparkles />
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              key={CHAT_HOSTS[host].id}
+              className="chat__logo"
+              initial={{ opacity: 0, scale: 0.5, rotate: -30, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, scale: 1, rotate: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, scale: 0.5, rotate: 30, filter: 'blur(6px)' }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            >
+              <LogoBadge logo={CHAT_HOSTS[host].logo} />
+            </motion.span>
+          </AnimatePresence>
         </span>
         <span className="chat__who">
           <TextMorph as="span" className="chat__name">
-            {CHAT_HOSTS[host]}
+            {CHAT_HOSTS[host].name}
           </TextMorph>
           <span className="chat__status">
             <span className="chat__dot" aria-hidden="true" />
