@@ -4582,3 +4582,37 @@ html.js.reveal-all .limits .receipt__stamp {
 .tlink:hover {
   opacity: 0.6;
 }
+
+/* Степпер: линия идёт только между шагами (после кнопки), без пружины на номере */
+.stepper__item,
+.stepper__item.is-current {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.stepper__btn,
+.is-current > .stepper__btn {
+  flex: 0 0 auto;
+  padding-right: 0;
+}
+
+.stepper__label {
+  padding-right: 0;
+  background: none;
+}
+
+.stepper__item:not(:last-child)::after {
+  position: static;
+  flex: 1 1 0;
+  min-width: 10px;
+  height: 1.5px;
+  margin: 0 12px;
+}
+
+.stepper__num,
+.is-current .stepper__num {
+  box-shadow: none;
+  animation: none;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}

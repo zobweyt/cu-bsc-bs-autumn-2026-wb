@@ -259,7 +259,7 @@ export function Wizard() {
             key={`${step}-${aid ?? ''}`}
             initial={dir.current ? { opacity: 0, x: 36 * dir.current, filter: 'blur(8px)' } : false}
             animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-            transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.9 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 34, mass: 0.9 }}
           >
             {step > 1 && (
               <button type="button" className="wz__back" onClick={() => go((step - 1) as StepNo)}>
