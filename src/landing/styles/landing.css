@@ -3092,6 +3092,7 @@ svg.lucide {
 
 /* Навигация: без подложек, одна черта переезжает между пунктами */
 .nav {
+  position: relative;
   gap: 6px;
 }
 
@@ -3112,8 +3113,7 @@ svg.lucide {
 
 .nav__line {
   position: absolute;
-  left: 12px;
-  right: 12px;
+  left: 0;
   bottom: 2px;
   height: 2.5px;
   border-radius: 3px;
@@ -3650,6 +3650,141 @@ html.js.reveal-all .chat__cards .chk {
 .safe__card:hover .safe__icon {
   scale: 1.1;
   rotate: -6deg;
+}
+
+/* ── Типографика и «пружинки» ──────────────────────────────────────────── */
+
+p,
+li,
+dd,
+figcaption,
+blockquote {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+:root {
+  /* лёгкий перелёт за конечную точку и возврат */
+  --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --bounce-soft: cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.btn,
+.copybtn,
+.chip,
+.doclink,
+.burger {
+  transition:
+    translate 0.4s var(--bounce),
+    scale 0.4s var(--bounce),
+    box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease,
+    opacity 0.2s ease;
+}
+
+.btn:not(:disabled):hover,
+.chip:hover {
+  translate: 0 -2px;
+}
+
+.btn:not(:disabled):active,
+.copybtn:active,
+.chip:active,
+.doclink:active,
+.burger:active {
+  translate: 0 0;
+  scale: 0.95;
+  transition-duration: 0.12s;
+}
+
+.btn svg {
+  transition: translate 0.4s var(--bounce);
+}
+
+.btn:not(:disabled):hover svg:last-child {
+  translate: 4px 0;
+}
+
+.btn:not(:disabled):hover svg:first-child:not(:last-child) {
+  translate: -4px 0;
+}
+
+.copybtn__copy,
+.copybtn__check,
+.chip__icon svg {
+  transition:
+    opacity 0.2s ease,
+    scale 0.5s var(--bounce);
+}
+
+.copybtn.is-done .copybtn__icon,
+.chip.is-done .chip__icon {
+  animation: pop-in 0.5s var(--bounce);
+}
+
+@keyframes pop-in {
+  0% {
+    scale: 0.6;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+.qa__chev {
+  transition:
+    rotate 0.55s var(--bounce),
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.feature,
+.step,
+.safe__card,
+.screen {
+  transition-timing-function: var(--bounce-soft);
+}
+
+html.js [data-reveal='in'] {
+  transition-timing-function: var(--bounce-soft);
+}
+
+.is-current .stepper__num {
+  animation: pop-in 0.5s var(--bounce);
+}
+
+.hbadge__icon {
+  animation: pop-in 0.6s var(--bounce) backwards;
+  animation-delay: 1s;
+}
+
+.tile.is-selected .tile__check {
+  transition: scale 0.5s var(--bounce), opacity 0.2s ease;
+}
+
+html.js .hero__word {
+  animation-timing-function: var(--bounce-soft);
+}
+
+.mnav__link {
+  transition:
+    translate 0.35s var(--bounce),
+    background-color 0.2s ease;
+}
+
+.mnav__link:active {
+  translate: 6px 0;
+}
+
+.nav__line {
+  transform-origin: 50% 50%;
 }
 
 /* ── Появление при скролле ─────────────────────────────────────────────── */

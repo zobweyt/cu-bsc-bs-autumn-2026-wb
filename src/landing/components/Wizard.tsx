@@ -253,7 +253,7 @@ export function Wizard() {
             key={`${step}-${aid ?? ''}`}
             initial={dir.current ? { opacity: 0, x: 36 * dir.current, filter: 'blur(8px)' } : false}
             animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-            transition={{ type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.9 }}
           >
             <div className="wz__head">
               {step === 2 && a && <LogoBadge logo={a.logo} size="lg" />}
@@ -280,7 +280,7 @@ export function Wizard() {
                       key={it.id}
                       initial={dir.current ? { opacity: 0, y: 14, scale: 0.96 } : false}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ type: 'spring', stiffness: 320, damping: 26, delay: i * 0.035 }}
+                      transition={{ type: 'spring', stiffness: 320, damping: 17, delay: i * 0.035 }}
                     >
                       <motion.button
                         type="button"
@@ -289,7 +289,7 @@ export function Wizard() {
                         onClick={() => go(2, it.id)}
                         whileHover={{ y: -4 }}
                         whileTap={{ scale: 0.97 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 15 }}
                       >
                         <LogoBadge logo={it.logo} />
                         <span className="tile__text">

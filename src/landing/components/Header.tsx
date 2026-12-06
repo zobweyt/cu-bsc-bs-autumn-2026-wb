@@ -18,6 +18,19 @@ export function Header({ active }: { active: string | null }) {
   const [stuck, setStuck] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const [hover, setHover] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  // Положение черты под пунктом меню: под курсором, иначе — под текущим разделом.
+  const [line, setLine] = useState({ x: 0, w: 0, on: false, jump: true });
+  const marked = hover ?? active;
+  useEffect(() => {
+    const el = marked ? navRef.current?.querySelector<HTMLElement>(`[data-nav="${marked}"]`) : null;
+    setLine((prev) =>
+      el
+        ? // если черта была скрыта, ставим её под пункт сразу, без переезда через всё меню
+          { x: el.offsetLeft + 12, w: el.offsetWidth - 24, on: true, jump: !prev.on }
+        : { ...prev, on: false, jump: false },
+    );
+  }, [marked]);
 
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 40);
@@ -53,33 +66,37 @@ export function Header({ active }: { active: string | null }) {
     <header className={cx('header', stuck && 'is-stuck', open && 'is-open')} ref={ref}>
       <div className="container header__in">
         <Wordmark />
-        <nav className="nav" aria-label="Разделы страницы" onPointerLeave={() => setHover(null)}>
+        <nav className="nav" aria-label="Разделы страницы" ref={navRef} onPointerLeave={() => setHover(null)}>
           {NAV.map((n) => {
             const id = n.href.slice(1);
-            // Черта одна на всё меню: переезжает к пункту под курсором, иначе — к текущему разделу.
-            const marked = (hover ?? active) === id;
             return (
               <a
                 key={n.href}
                 className="nav__link"
                 href={n.href}
+                data-nav={id}
                 aria-current={active === id ? 'true' : undefined}
                 onPointerEnter={() => setHover(id)}
                 onFocus={() => setHover(id)}
                 onBlur={() => setHover(null)}
               >
                 {n.label}
-                {marked && (
-                  <motion.span
-                    className="nav__line"
-                    layoutId="nav-line"
-                    aria-hidden="true"
-                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
-                  />
-                )}
               </a>
             );
           })}
+          {/* Черта одна на всё меню: плавно появляется, переезжает между пунктами и так же плавно исчезает. */}
+          <motion.span
+            className="nav__line"
+            aria-hidden="true"
+            initial={false}
+            animate={{ x: line.x, width: line.w, opacity: line.on ? 1 : 0, scaleX: line.on ? 1 : 0.2 }}
+            transition={{
+              x: line.jump ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 24 },
+              width: line.jump ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30 },
+              opacity: { duration: 0.3, ease: 'easeOut' },
+              scaleX: { type: 'spring', stiffness: 320, damping: 18 },
+            }}
+          />
         </nav>
         <button
           type="button"

@@ -61,7 +61,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               initial={{ opacity: 0, y: 24, scale: 0.9, filter: 'blur(6px)' }}
               animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
               exit={{ opacity: 0, y: 12, scale: 0.94, filter: 'blur(4px)' }}
-              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 18 }}
             >
               <LuCheck aria-hidden="true" />
               {toast.text}
