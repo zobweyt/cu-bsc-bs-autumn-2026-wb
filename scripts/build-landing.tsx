@@ -134,6 +134,7 @@ for (const m of mocks) {
       title: m.title,
       description: 'Макет для презентации проекта. Не является официальным материалом Wildberries.',
       css: mocksCss,
+      head: '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Roboto:wght@400;500&display=swap">',
       body: renderToStaticMarkup(m.node),
       bodyAttrs: ' class="mockpage"',
     }),

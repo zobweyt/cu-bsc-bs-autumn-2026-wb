@@ -115,11 +115,14 @@ async function main() {
     await ctx.close();
   }
   if (want('mock-push')) {
-    const { ctx, page } = await open('/mock-push', { width: 1000, height: 1100 });
+    const { ctx, page } = await open('/mock-push', { width: 1100, height: 1100 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
-    await page.locator('.phone').screenshot({ path: `${OUT}/mock-push.png`, omitBackground: true });
+    await page.locator('#phone-ios').screenshot({ path: `${OUT}/mock-push.png`, omitBackground: true });
+    await page.locator('#phone-pixel').screenshot({ path: `${OUT}/mock-push-pixel.png`, omitBackground: true });
     await page.locator('#push-card').screenshot({ path: `${OUT}/mock-push-card.png` });
+    await page.locator('#push-card-pixel').screenshot({ path: `${OUT}/mock-push-card-pixel.png` });
+    await page.screenshot({ path: `${OUT}/mock-push-page.png`, fullPage: true });
     await ctx.close();
   }
 
