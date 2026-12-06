@@ -4633,3 +4633,19 @@ html.js.reveal-all .limits .receipt__stamp {
 .code__bar .copybtn.is-done:hover {
   color: #7deda9;
 }
+
+/* Знак «WB | MCP»: обе части одного кегля и одной гарнитуры */
+.wordmark {
+  gap: 14px;
+}
+
+.wordmark__mcp {
+  font-family: var(--font);
+  font-size: 31px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.wordmark__bar {
+  height: 30px;
+}
