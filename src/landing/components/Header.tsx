@@ -21,7 +21,9 @@ export function Header({ active }: { active: string | null }) {
   const navRef = useRef<HTMLElement>(null);
   // Положение черты под пунктом меню: под курсором, иначе — под текущим разделом.
   const [line, setLine] = useState({ x: 0, w: 0, on: false, jump: true });
-  const marked = hover ?? active;
+  const [focus, setFocus] = useState<string | null>(null);
+  // Курсор главнее всего: пока он на пункте, черта не уезжает ни к фокусу, ни к текущему разделу.
+  const marked = hover ?? focus ?? active;
   useEffect(() => {
     const el = marked ? navRef.current?.querySelector<HTMLElement>(`[data-nav="${marked}"]`) : null;
     setLine((prev) =>
@@ -77,8 +79,8 @@ export function Header({ active }: { active: string | null }) {
                 data-nav={id}
                 aria-current={active === id ? 'true' : undefined}
                 onPointerEnter={() => setHover(id)}
-                onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHover(id)}
-                onBlur={() => setHover(null)}
+                onFocus={(e) => e.currentTarget.matches(':focus-visible') && setFocus(id)}
+                onBlur={() => setFocus(null)}
               >
                 {n.label}
               </a>
