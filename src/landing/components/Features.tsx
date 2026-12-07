@@ -1,15 +1,15 @@
 import type { CSSProperties } from 'react';
-import { LuCheck, LuCopy, LuHeart, LuMessageCircleHeart, LuPackageCheck, LuShoppingCart, LuSlidersHorizontal, LuTag } from 'react-icons/lu';
+import { LuCheck, LuCopy, LuHeart, LuPackageCheck, LuShoppingCart, LuSlidersHorizontal, LuTag, LuTruck } from 'react-icons/lu';
 import { FEATURES, PROMPTS } from '../data/content';
 import { SectionHead, cx, useCopy } from './ui';
 
 const ICONS = {
   sliders: LuSlidersHorizontal,
-  honest: LuMessageCircleHeart,
   source: LuTag,
   heart: LuHeart,
   cart: LuShoppingCart,
   checkout: LuPackageCheck,
+  orders: LuTruck,
 } as const;
 
 function PromptChip({ text }: { text: string }) {

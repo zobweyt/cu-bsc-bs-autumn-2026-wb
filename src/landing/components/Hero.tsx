@@ -6,7 +6,7 @@ import { MCP_URL } from '../config';
 import { ChatMock } from './ChatMock';
 import { CopyButton } from './ui';
 
-const BADGES = ['Без регистрации и API-ключей', 'Оплата и чек — только в WB', 'Честно скажет, если подходящего нет'];
+const BADGES = ['Без регистрации и API-ключей', 'Оплата и чек — на стороне WB'];
 
 /** Декор в духе промо WB: объёмные сферы и стеклянные пузыри на CSS. */
 export function Orbs({ variant = 'hero' }: { variant?: 'hero' | 'cta' | 'dark' }) {
