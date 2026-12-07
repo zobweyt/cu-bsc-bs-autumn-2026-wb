@@ -35,16 +35,30 @@ async function main() {
   // Источник — dist/ui-preview (собирает `bun scripts/ui-preview.tsx <адрес сервера>`).
   const preview = path.resolve('dist/ui-preview');
   if (existsSync(preview) && (!only || 'screens'.includes(only))) {
-    const ctx = await browser.newContext({ viewport: { width: 480, height: 600 }, deviceScaleFactor: 2.5, locale: 'ru-RU' });
-    const page = await ctx.newPage();
+    // Кадр всегда 1200×1500 (4:5). Ширину окна подбираем так, чтобы виджет помещался целиком:
+    // если на 480px он выше кадра, окно расширяется, а масштаб уменьшается. Короткий виджет центрируется.
     const names = { search: '01_search', product: '02_product', cart: '03_cart', order: '04_order', stats: '05_stats', favorites: '06_favorites' };
     for (const [view, file] of Object.entries(names)) {
-      await page.goto('file://' + path.join(preview, view + '.html'));
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(1300);
-      await page.screenshot({ path: `docs/screens/${file}.png`, clip: { x: 0, y: 0, width: 480, height: 600 } });
+      let width = 480;
+      for (; width <= 1040; width += 20) {
+        const ctx = await browser.newContext({ viewport: { width, height: width * 1.25 }, deviceScaleFactor: 1200 / width, locale: 'ru-RU' });
+        const page = await ctx.newPage();
+        await page.goto('file://' + path.join(preview, view + '.html'));
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(1300);
+        const height = await page.evaluate(() => Math.ceil(document.getElementById('root').getBoundingClientRect().bottom));
+        if (height + 12 <= width * 1.25 || width === 1040) {
+          if (height + 12 > width * 1.25) errors.push(`screens/${view}: не помещается в кадр (${height}px при ширине ${width}px)`);
+          const top = await page.evaluate(() => Math.floor(document.getElementById('root').getBoundingClientRect().top));
+          const pad = Math.max(0, Math.floor((width * 1.25 - (height - top)) / 2) - top);
+          await page.addStyleTag({ content: `html{padding-top:${pad}px}` });
+          await page.screenshot({ path: `docs/screens/${file}.png`, clip: { x: 0, y: 0, width, height: width * 1.25 } });
+          await ctx.close();
+          break;
+        }
+        await ctx.close();
+      }
     }
-    await ctx.close();
   }
 
   async function open(path, viewport, scale = 2) {

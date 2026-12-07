@@ -714,3 +714,7 @@ svg {
 .order-item .order-foot { justify-content: space-between; }
 .order-details .track { margin: 12px 0 8px; }
 @media (prefers-reduced-motion: reduce) { .track-step.now .track-bar::after, .spin { animation: none; } }
+
+/* Блок покупки: кнопка не ломается на строки — если рядом со счётчиком тесно, уходит под него */
+.buy-row { flex-wrap: wrap; }
+.buy-row .btn { flex: 1 1 auto; white-space: nowrap; }
