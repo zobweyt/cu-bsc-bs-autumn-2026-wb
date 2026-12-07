@@ -13,6 +13,9 @@ export const UI = {
   stats: 'ui://shop/stats',
 } as const;
 
+// Хосты фотографий товаров (Special:FilePath перенаправляет на upload.wikimedia.org).
+const IMAGE_HOSTS = ['https://commons.wikimedia.org', 'https://upload.wikimedia.org'];
+
 // Вьюхи лежат готовыми файлами в dist/ui/<view>.html (собирает `bun run build:ui`),
 // читаются с диска на каждый resources/read — всегда свежие и в деве, и в проде.
 async function uiHtml(view: string): Promise<string> {
@@ -21,8 +24,15 @@ async function uiHtml(view: string): Promise<string> {
 
 export function registerResource(server: McpServer, name: string, uri: string, view: string) {
   registerAppResource(server, name, uri, {}, async () => ({
-    // HTML полностью автономный (React-бандл заинлайнен сборкой),
-    // внешних запросов нет — CSP не требуется.
-    contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text: await uiHtml(view) }],
+    // HTML автономный (React-бандл заинлайнен сборкой); наружу идут только фото товаров,
+    // поэтому их хосты объявлены в CSP — иначе хост виджета их блокирует.
+    contents: [
+      {
+        uri,
+        mimeType: RESOURCE_MIME_TYPE,
+        text: await uiHtml(view),
+        _meta: { ui: { csp: { resourceDomains: IMAGE_HOSTS } } },
+      },
+    ],
   }));
 }

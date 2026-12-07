@@ -163,13 +163,31 @@ const ART: [RegExp, IconType][] = [
   [/телевизор|приставк/i, PiTelevisionDuotone],
 ];
 
-export function ProductArt({ title, seed, className }: { title: string; seed: string; className?: string }): ReactNode {
+// Фото товара поверх пиктограммы: пока оно грузится или если хост его не отдал, видна пиктограмма.
+export function ProductArt({ title, seed, image, className }: { title: string; seed: string; image?: string; className?: string }): ReactNode {
+  const [state, setState] = useState<'wait' | 'ok' | 'fail'>('wait');
+  const src = image && /^https:/.test(image) && state !== 'fail' ? image : undefined;
   const Icon = ART.find(([re]) => re.test(title))?.[1] ?? PiPackageDuotone;
   let h = 0;
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % 997;
   return (
     <span className={'art art-' + (h % 5) + (className ? ' ' + className : '')} role="img" aria-label={title}>
       <Icon aria-hidden="true" />
+      {src && (
+        <img
+          className={'art-photo' + (state === 'ok' ? ' art-photo-on' : '')}
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          ref={(el) => {
+            if (el?.complete && el.naturalWidth > 0 && state === 'wait') setState('ok');
+          }}
+          onLoad={() => setState('ok')}
+          onError={() => setState('fail')}
+        />
+      )}
     </span>
   );
 }
@@ -271,7 +289,7 @@ export function ProductCard({
     <article className="pcard" style={{ animationDelay: index * 70 + 'ms' }}>
       <div className="pcard-media">
         <button type="button" className="pcard-open" onClick={onOpen} aria-label={`Открыть карточку: ${p.title}`}>
-          <ProductArt title={p.title} seed={p.id} />
+          <ProductArt title={p.title} seed={p.id} image={p.image} />
         </button>
         <FavButton on={p.favorite} disabled={favBusy} title={p.title} onToggle={onFav} />
         {p.discount >= 15 && <span className="sale">Распродажа</span>}

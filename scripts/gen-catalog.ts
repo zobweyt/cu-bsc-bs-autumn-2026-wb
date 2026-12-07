@@ -10,7 +10,7 @@ type Specs = Record<string, string | number | boolean>;
 type Details = Record<string, string>;
 /** [название, бренд, цена, скидка %, характеристики для фильтров, прочие характеристики, фиксированный артикул] */
 type Row = [string, string, number, number, Specs?, Details?, string?];
-type Category = { tags: string[]; common?: Details; rows: Row[] };
+type Category = { tags: string[]; common?: Details; photos?: string[]; rows: Row[] };
 
 const RADIO = 'радио 2,4 ГГц';
 const USB = 'кабель USB';
@@ -32,10 +32,35 @@ const kb = (connection: string, switches: string, silent: boolean, backlight: bo
   layout,
 });
 
+// Фотографии — с Викисклада (commons.wikimedia.org), по одной на каждую мышь, в порядке строк категории.
+// Special:FilePath отдаёт уменьшенную копию по имени файла. Если фото не загрузилось, вьюха рисует пиктограмму.
+const photo = (file: string) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=480';
+const MOUSE_PHOTOS = [
+  'A_black_wireless_computer_mouse.jpg',
+  'Microsoft-wireless-mouse.jpg',
+  'Raton_optico_Genius_-_Genius_optical_mouse_-_01.jpg',
+  'Logitech_M185_mouse_HS05.jpg',
+  'AppleWirelessMouse.JPG',
+  'Mouse_Microsoft_PS2.jpg',
+  'Logitech-mouse.JPG',
+  'Logitech_Anywhere_MX_Mouse_(6172971125).jpg',
+  'Logitech_MX900_bluetooth_mouse.jpg',
+  'Delux_M618_vertical_mouse.jpg',
+  'Razer_abyssus_gaming_mouse.jpeg',
+  'CM_Storm_Inferno_Gaming_Mouse.jpg',
+  'Logitech(G703)_mouse.jpg',
+  'ROCCAT_Kone_Max_Customization_Gaming_Mouse.jpg',
+  'Mouse_Trust_Gaming_GXT_105.jpg',
+  'Logitech_M570_trackball_(DSCF2656).jpg',
+  'A_wireless_computer_mouse.jpg',
+  'Logitech_G7_Wireless_Cordless_Mouse.jpg',
+].map(photo);
+
 const CATEGORIES: Category[] = [
   {
     tags: ['мышь', 'мышка', 'периферия'],
     common: { Гарантия: '12 месяцев' },
+    photos: MOUSE_PHOTOS,
     rows: [
       // Сценарий из интервью: беспроводной бесшумной мыши до 3 000 ₽ в каталоге нет.
       ['Мышь беспроводная бесшумная Silent Pro M330', 'ClickMate', 3490, 10, mouse(RADIO, true, 1600, 70), { Цвет: 'графит', Питание: 'аккумулятор, USB-C', Кнопок: '4', 'Время работы': 'до 60 дней' }, '201874536'],
@@ -329,7 +354,7 @@ const out: unknown[] = [];
 const used = new Set<string>();
 let n = 0;
 for (const cat of CATEGORIES) {
-  for (const [title, brand, price, discount, specs, details, fixedId] of cat.rows) {
+  for (const [i, [title, brand, price, discount, specs, details, fixedId]] of cat.rows.entries()) {
     const r = rng(++n * 7919);
     let id = fixedId ?? String(120_000_000 + Math.floor(r() * 180_000_000));
     while (used.has(id)) id = String(Number(id) + 1);
@@ -352,6 +377,7 @@ for (const cat of CATEGORIES) {
       stock,
       deliveryDays,
       tags: cat.tags,
+      ...(cat.photos?.[i] ? { image: cat.photos[i] } : {}),
       specs: { ...(specs ?? {}), details: { ...(details ?? {}), ...(cat.common ?? {}) } },
     });
   }

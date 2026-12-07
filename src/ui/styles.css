@@ -698,3 +698,8 @@ svg {
   .crow { flex-wrap: wrap; }
   .crow-price { flex-basis: 100%; justify-items: start; grid-auto-flow: column; justify-content: start; gap: 8px; align-items: baseline; padding-left: 84px; }
 }
+
+/* Фото товара поверх пиктограммы (пиктограмма остаётся запасным вариантом) */
+.art { position: relative; overflow: hidden; }
+.art-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; opacity: 0; transition: opacity .3s var(--ease); }
+.art-photo-on { opacity: 1; }

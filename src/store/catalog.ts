@@ -29,6 +29,7 @@ type RawProduct = {
   stock: number;
   deliveryDays: number;
   tags: string[];
+  image?: string;
   specs?: Specs;
 };
 
@@ -63,8 +64,8 @@ export function specList(specs?: Specs): { key: string; label: string; value: st
   return [...typed, ...rest];
 }
 
-// Фотографий в тестовом каталоге нет: в поле image — нейтральная заглушка
-// (вьюхи рисуют пиктограмму категории сами).
+// Фото есть не у всех товаров: без него в поле image — нейтральная заглушка,
+// и вьюхи рисуют пиктограмму категории сами (она же — запасной вариант, если фото не загрузилось).
 const PLACEHOLDER =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#efe7fb"/></svg>');
@@ -75,7 +76,7 @@ function enrich(p: RawProduct): Product {
   return {
     ...p,
     oldPrice: Math.round(p.price / (1 - p.discount / 100) / 10) * 10,
-    image: PLACEHOLDER,
+    image: p.image ?? PLACEHOLDER,
   };
 }
 

@@ -132,7 +132,7 @@ function CartView() {
             <h2>Товары</h2>
             {cart.lines.map((l) => (
               <div className="crow" key={l.id}>
-                <ProductArt title={l.title} seed={l.id} />
+                <ProductArt title={l.title} seed={l.id} image={l.image} />
                 <div className="crow-info">
                   <p className="crow-title">{l.title}</p>
                   <p className="crow-variant">{l.brand}</p>
@@ -165,7 +165,7 @@ function CartView() {
             <h2>Товаров в заказе: {cart.count}</h2>
             <div className="thumbs">
               {cart.lines.map((l) => (
-                <ProductArt key={l.id} title={l.title} seed={l.id} />
+                <ProductArt key={l.id} title={l.title} seed={l.id} image={l.image} />
               ))}
             </div>
             {savings > 0 && (

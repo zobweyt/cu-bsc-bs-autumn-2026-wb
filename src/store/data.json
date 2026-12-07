@@ -14,6 +14,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/A_black_wireless_computer_mouse.jpg?width=480",
   "specs": {
    "connection": "радио 2,4 ГГц",
    "silent": true,
@@ -44,6 +45,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Microsoft-wireless-mouse.jpg?width=480",
   "specs": {
    "connection": "радио 2,4 ГГц",
    "silent": false,
@@ -73,6 +75,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Raton_optico_Genius_-_Genius_optical_mouse_-_01.jpg?width=480",
   "specs": {
    "connection": "кабель USB",
    "silent": true,
@@ -102,6 +105,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_M185_mouse_HS05.jpg?width=480",
   "specs": {
    "connection": "радио 2,4 ГГц",
    "silent": false,
@@ -131,6 +135,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/AppleWirelessMouse.JPG?width=480",
   "specs": {
    "connection": "Bluetooth",
    "silent": false,
@@ -160,6 +165,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mouse_Microsoft_PS2.jpg?width=480",
   "specs": {
    "connection": "кабель USB",
    "silent": false,
@@ -189,6 +195,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Logitech-mouse.JPG?width=480",
   "specs": {
    "connection": "кабель USB",
    "silent": true,
@@ -218,6 +225,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_Anywhere_MX_Mouse_(6172971125).jpg?width=480",
   "specs": {
    "connection": "радио 2,4 ГГц",
    "silent": true,
@@ -249,6 +257,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_MX900_bluetooth_mouse.jpg?width=480",
   "specs": {
    "connection": "Bluetooth",
    "silent": true,
@@ -278,6 +287,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Delux_M618_vertical_mouse.jpg?width=480",
   "specs": {
    "connection": "радио 2,4 ГГц",
    "silent": false,
@@ -308,6 +318,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Razer_abyssus_gaming_mouse.jpeg?width=480",
   "specs": {
    "connection": "кабель USB",
    "silent": false,
@@ -338,6 +349,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/CM_Storm_Inferno_Gaming_Mouse.jpg?width=480",
   "specs": {
    "connection": "кабель USB",
    "silent": false,
@@ -368,6 +380,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Logitech(G703)_mouse.jpg?width=480",
   "specs": {
    "connection": "радио 2,4 ГГц",
    "silent": false,
@@ -398,6 +411,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/ROCCAT_Kone_Max_Customization_Gaming_Mouse.jpg?width=480",
   "specs": {
    "connection": "радио 2,4 ГГц",
    "silent": false,
@@ -427,6 +441,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mouse_Trust_Gaming_GXT_105.jpg?width=480",
   "specs": {
    "connection": "кабель USB",
    "silent": false,
@@ -456,6 +471,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_M570_trackball_(DSCF2656).jpg?width=480",
   "specs": {
    "connection": "радио 2,4 ГГц",
    "silent": false,
@@ -486,6 +502,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/A_wireless_computer_mouse.jpg?width=480",
   "specs": {
    "connection": "радио 2,4 ГГц",
    "silent": false,
@@ -515,6 +532,7 @@
    "мышка",
    "периферия"
   ],
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_G7_Wireless_Cordless_Mouse.jpg?width=480",
   "specs": {
    "connection": "Bluetooth",
    "silent": false,

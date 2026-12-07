@@ -105,7 +105,7 @@ function ProductView() {
       <div className="product-page">
         <div className="panel product-detail">
           <div className="hero-media">
-            <ProductArt title={product.title} seed={product.id} className="art-hero" />
+            <ProductArt title={product.title} seed={product.id} image={product.image} className="art-hero" />
             <FavButton on={product.favorite} title={product.title} onToggle={fav} />
             {product.discount >= 15 && <span className="sale">Распродажа</span>}
           </div>
