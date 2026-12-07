@@ -50,7 +50,8 @@ export const ASSISTANTS: Assistant[] = [
     id: 'alice',
     name: 'Алиса AI',
     sub: 'ИИ-ассистент Яндекса',
-    logo: { kind: 'mono', text: 'А', bg: '#6C3BFF', fg: '#fff' },
+    // Значок передан заказчиком (src/landing/public/alice.svg).
+    logo: { kind: 'img', src: './assets/alice.svg', bg: '#fff', fg: '#1f1a2b', border: true },
     status: 'soon',
     verified: 'principle',
     steps: [],

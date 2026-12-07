@@ -15,6 +15,7 @@ React (только гостевые вьюхи в `src/ui/views/*.tsx`). Тол
 - Вьюхи: `src/ui/views/*.tsx` → `dist/ui/*.html` (`bun run build:ui`).
 - Лендинг: `src/landing/` → `dist/landing/` (`bun run build:landing`, пререндер React, CSS и JS вшиты в HTML);
   сервер отдаёт его на `/`, `/mock-banner`, `/mock-push`, `/assets/*`. Маршрут `/mcp` при правках лендинга не трогать.
+- Значки Алисы AI и ГигаАгента в мастере — файлы заказчика (`src/landing/public/{alice.svg,gigaagent.png}`).
 - Инструкции подключения: `src/landing/data/assistants.ts`; команды и названия кнопок — только из официальной
   документации, уровень сверки фиксируется в поле `verified`.
 - Рамки телефонов в `/mock-push` — `src/landing/public/device-{iphone,pixel}.webp` (переданы заказчиком);
