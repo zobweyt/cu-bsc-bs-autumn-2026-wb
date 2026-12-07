@@ -105,7 +105,7 @@ export function registerCartTools(server: McpServer) {
         const { lines, total } = getCart();
         if (!lines.length) throw new Error('Корзина пуста');
         const order = createOrder(
-          lines.map((l) => ({ id: l.id, title: l.title, price: l.price, qty: l.qty })),
+          lines.map((l) => ({ id: l.id, title: l.title, brand: l.brand, image: l.image, price: l.price, qty: l.qty })),
           total,
         );
         clearCart();

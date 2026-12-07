@@ -44,11 +44,12 @@ export const OrderSchema = z.object({
   date: z.string(),
   total: z.number(),
   items: z.array(
-    z.object({ id: z.string(), title: z.string(), price: z.number(), qty: z.number() }),
+    z.object({ id: z.string(), title: z.string(), brand: z.string(), image: z.string(), price: z.number(), qty: z.number() }),
   ),
   stage: z.number(),
   stageLabel: z.string(),
   eta: z.string().nullable(),
+  etaDay: z.string().nullable(),
   source: z.string(),
   mock: z.boolean(),
 });

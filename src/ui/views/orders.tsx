@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import { fmt, plural, Empty, BoxIcon, Track,  Loading,  useStuckNotice,  Stuck,  ViewHead,  type OrderView,  useHostTheme } from '../shared';
+import { fmt, plural, Empty, BoxIcon, Track, OrderStatus, OrderThumbs, orderHeadline, Loading, useStuckNotice, Stuck, ViewHead, type OrderItem, type OrderView, useHostTheme } from '../shared';
 
 type OrderListItem = {
   id: string;
@@ -10,8 +10,9 @@ type OrderListItem = {
   total: number;
   stage: number;
   stageLabel: string;
-  items: { qty: number }[];
+  items: OrderItem[];
   eta: string | null;
+  etaDay: string | null;
 };
 
 function OrdersView() {
@@ -20,7 +21,7 @@ function OrdersView() {
   const [busyId, setBusyId] = useState('');
 
   const { app, error } = useApp({
-    appInfo: { name: 'shop', version: '3.1.0' },
+    appInfo: { name: 'shop', version: '3.2.0' },
     capabilities: {},
     onAppCreated: (a: McpApp) => {
       a.ontoolresult = (res) => {
@@ -76,21 +77,16 @@ function OrdersView() {
           <div className="panel order-item" key={o.id}>
             <div className="status-row">
               <div>
-                <div className="order-id">{o.id}</div>
+                <div className="dlv-title">{orderHeadline(o)}</div>
                 <div className="status-sub">
-                  {o.date} · {count} {plural(count, ['товар', 'товара', 'товаров'])}
-                  {o.eta ? ` · прибудет ${o.eta}` : ''}
+                  {o.id} · от {o.date} · {count} {plural(count, ['товар', 'товара', 'товаров'])}
                 </div>
               </div>
               <div className="order-sum">{fmt(o.total)}</div>
             </div>
+            <OrderThumbs items={o.items} />
             <div className="order-foot">
-              <span className={'pill' + (o.stage >= 3 ? ' pill-done' : '')}>{o.stageLabel}</span>
-              <span className="mini-track" aria-hidden="true">
-                {[0, 1, 2, 3].map((n) => (
-                  <i key={n} className={n <= o.stage ? 'on' : ''} />
-                ))}
-              </span>
+              <OrderStatus stage={o.stage} label={o.stageLabel} />
               <button className="btn-link" disabled={busyId === o.id} onClick={() => toggle(o)} aria-expanded={!!open}>
                 {open ? 'Свернуть' : busyId === o.id ? 'Загружаем…' : 'Детали'}
               </button>

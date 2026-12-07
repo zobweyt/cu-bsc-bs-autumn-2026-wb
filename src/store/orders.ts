@@ -1,6 +1,6 @@
-import { formatDate } from './format.js';
+import { formatDate, formatDay } from './format.js';
 
-export type OrderItem = { id: string; title: string; price: number; qty: number };
+export type OrderItem = { id: string; title: string; brand: string; image: string; price: number; qty: number };
 export type Order = {
   id: string;
   createdAt: number;
@@ -52,6 +52,8 @@ export function orderView(o: Order) {
     stage,
     stageLabel: STAGES[stage],
     eta: stage >= 3 ? null : formatDate(o.createdAt + 3 * 86400000),
+    // День прибытия без времени — для заголовка «Ожидается 11 декабря».
+    etaDay: stage >= 3 ? null : formatDay(o.createdAt + 3 * 86400000),
     source: o.source,
     mock: true as const,
   };

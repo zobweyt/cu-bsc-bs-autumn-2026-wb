@@ -90,14 +90,16 @@ export function Hero() {
                 и передаст её в оформление WB
               </p>
 
-              <div className="urlfield hero__rise" style={{ '--i': 5 } as CSSProperties}>
-                <span className="urlfield__label" id="mcp-url-label">
-                  Адрес MCP-сервера
-                </span>
+              <div className="urlfield urlfield--labeled hero__rise" style={{ '--i': 5 } as CSSProperties}>
                 <div className="urlfield__row">
-                  <code className="urlfield__url" aria-labelledby="mcp-url-label">
-                    {MCP_URL}
-                  </code>
+                  <div className="urlfield__text">
+                    <span className="urlfield__label" id="mcp-url-label">
+                      Адрес MCP-сервера
+                    </span>
+                    <code className="urlfield__url" aria-labelledby="mcp-url-label">
+                      {MCP_URL}
+                    </code>
+                  </div>
                   <CopyButton text={MCP_URL} what="адрес MCP-сервера" variant="solid" />
                 </div>
               </div>

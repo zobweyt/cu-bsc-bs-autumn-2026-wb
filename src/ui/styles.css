@@ -703,3 +703,31 @@ svg {
 .art { position: relative; overflow: hidden; }
 .art-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; opacity: 0; transition: opacity .3s var(--ease); }
 .art-photo-on { opacity: 1; }
+
+/* Доставка: статус заказа в духе раздела «Доставки» WB */
+.dlv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dlv-title, .panel h2.dlv-title { margin: 0 0 8px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.dlv-refresh { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--soft); color: var(--ink); display: grid; place-items: center; }
+.dlv-refresh:disabled { opacity: .6; cursor: default; }
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ostatus { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; background: var(--soft); color: var(--wb); }
+.ostatus::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ostatus-done { background: var(--ok-bg); color: var(--ok-ink); }
+.othumbs { margin: 14px 0 0; }
+.othumb { position: relative; display: block; }
+.othumbs .art { width: 54px; height: 72px; border-radius: 10px; }
+.othumb-qty { position: absolute; right: 3px; bottom: 3px; padding: 1px 5px; border-radius: 6px; background: rgba(20, 16, 28, .72); color: #fff; font-size: 11px; font-weight: 600; line-height: 1.4; }
+.track { display: flex; gap: 4px; margin: 16px 0 0; padding: 0; list-style: none; }
+.track-step { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.track-bar { height: 4px; border-radius: 4px; background: var(--track); position: relative; overflow: hidden; }
+.track-step.done .track-bar { background: var(--wb); }
+.track-step.now .track-bar::after { content: ''; position: absolute; inset: 0; border-radius: 4px; background: var(--wb); transform-origin: left; animation: track-fill 1.6s var(--ease) infinite alternate; }
+@keyframes track-fill { from { transform: scaleX(.35); } to { transform: scaleX(1); } }
+.track-label { font-size: 11.5px; line-height: 1.25; color: var(--muted); }
+.track-step.done .track-label, .track-step.now .track-label { color: var(--ink); font-weight: 600; }
+.dlv-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.crow-price .price-plain { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.order-item .order-foot { justify-content: space-between; }
+.order-details .track { margin: 12px 0 8px; }
+@media (prefers-reduced-motion: reduce) { .track-step.now .track-bar::after, .spin { animation: none; } }

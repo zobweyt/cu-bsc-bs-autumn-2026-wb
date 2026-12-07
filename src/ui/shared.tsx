@@ -42,7 +42,7 @@ export type CartLine = {
   favorite: boolean;
 };
 export type Cart = { lines: CartLine[]; total: number; count: number };
-export type OrderItem = { id: string; title: string; price: number; qty: number };
+export type OrderItem = { id: string; title: string; brand: string; image: string; price: number; qty: number };
 export type OrderView = {
   id: string;
   date: string;
@@ -51,6 +51,7 @@ export type OrderView = {
   stage: number;
   stageLabel: string;
   eta: string | null;
+  etaDay: string | null;
   source: string;
   mock: boolean;
 };
@@ -406,15 +407,38 @@ export function Stepper({
   );
 }
 
-export function Track({ stage }: { stage: number }): ReactNode {
+// Заголовок доставки, как в разделе «Доставки» WB: дата прибытия, пока заказ в пути.
+export function orderHeadline(o: { stage: number; etaDay: string | null }): string {
+  return o.stage >= 3 || !o.etaDay ? 'Доставлен' : `Ожидается ${o.etaDay}`;
+}
+
+export function OrderStatus({ stage, label }: { stage: number; label: string }): ReactNode {
+  return <span className={'ostatus' + (stage >= 3 ? ' ostatus-done' : '')}>{label}</span>;
+}
+
+// Миниатюры товаров заказа с количеством.
+export function OrderThumbs({ items }: { items: OrderItem[] }): ReactNode {
   return (
-    <div className="timeline">
-      {STAGES.map((s, i) => (
-        <div key={s} className={'timeline-step' + (i < stage ? ' done' : '') + (i === stage ? ' now' : '')}>
-          <div className="timeline-dot" />
-          <div className="timeline-label">{s}</div>
-        </div>
+    <div className="thumbs othumbs">
+      {items.map((it) => (
+        <span className="othumb" key={it.id}>
+          <ProductArt title={it.title} seed={it.id} image={it.image} />
+          {it.qty > 1 && <span className="othumb-qty">×{it.qty}</span>}
+        </span>
       ))}
     </div>
+  );
+}
+
+export function Track({ stage }: { stage: number }): ReactNode {
+  return (
+    <ol className="track" aria-label={`Этап ${stage + 1} из ${STAGES.length}: ${STAGES[stage]}`}>
+      {STAGES.map((s, i) => (
+        <li key={s} className={'track-step' + (i < stage ? ' done' : '') + (i === stage ? ' now' : '')}>
+          <span className="track-bar" />
+          <span className="track-label">{s}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
