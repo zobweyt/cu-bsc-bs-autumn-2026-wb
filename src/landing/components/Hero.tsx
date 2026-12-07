@@ -23,7 +23,7 @@ export function Orbs({ variant = 'hero' }: { variant?: 'hero' | 'cta' | 'dark' }
   );
 }
 
-const ASSISTANTS = ['ИИ-ассистентов', 'Claude', 'ChatGPT', 'Cursor', 'Codex', 'Perplexity', 'Grok'];
+const ASSISTANTS = ['ИИ-ассистентов', 'Claude', 'ChatGPT', 'Codex', 'Perplexity', 'Grok'];
 const TITLE = ['WB', 'в\u00a0вашем', 'ИИ\u2011ассистенте'];
 
 export function Hero() {

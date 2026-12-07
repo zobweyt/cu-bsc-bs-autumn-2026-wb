@@ -4892,3 +4892,17 @@ svg,
     transition: opacity 0.2s ease;
   }
 }
+
+/* Плитка ассистента: длинная плашка статуса («После модерации») на узком экране не наезжает на значок */
+@media (max-width: 639px) {
+  .tile__badge {
+    top: 8px;
+    right: 8px;
+    max-width: calc(100% - 76px);
+    padding: 3px 7px;
+    font-size: 10.5px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+}

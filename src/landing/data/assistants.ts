@@ -34,6 +34,8 @@ export type Assistant = {
   /** Вводная строка над шагами. */
   intro?: string;
   steps: Step[];
+  /** Для `status: 'soon'`: подпись на плитке и пояснение вместо шагов. */
+  soon?: { badge: string; title: string; text: string };
   /** Второй официальный способ (например, файл конфигурации вместо команды). */
   alt?: { title: string; steps: Step[] };
 };
@@ -42,6 +44,23 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
 
 export const ASSISTANTS: Assistant[] = [
   {
+    // Официальной справки Яндекса про MCP найти не удалось. По сторонним публикациям (vc.ru, инструкции Финама
+    // и Дзен-мани, декабрь 2026) внешние MCP-серверы подключаются в режиме «Действуй!» как плагины; режим в раннем
+    // доступе и требует опции «Алиса Плюс». Шагов с названиями кнопок поэтому не даём.
+    id: 'alice',
+    name: 'Алиса AI',
+    sub: 'ИИ-ассистент Яндекса',
+    logo: { kind: 'mono', text: 'А', bg: '#6C3BFF', fg: '#fff' },
+    status: 'soon',
+    verified: 'principle',
+    steps: [],
+    soon: {
+      badge: 'После модерации',
+      title: 'WB появится в Алисе AI после модерации',
+      text: 'Алиса AI подключает внешние сервисы по MCP в режиме «Действуй!» — он пока в раннем доступе и требует опции «Алиса Плюс». Когда плагин WB пройдёт модерацию, достаточно будет выбрать его в Алисе.',
+    },
+  },
+  {
     id: 'gigaagent',
     name: 'ГигаАгент',
     sub: 'ИИ-агент Сбера',
@@ -49,6 +68,11 @@ export const ASSISTANTS: Assistant[] = [
     status: 'soon',
     verified: 'principle',
     steps: [],
+    soon: {
+      badge: 'Скоро',
+      title: 'Нужно размещение в каталоге плагинов',
+      text: 'Когда WB разместят в каталоге плагинов ГигаАгента, достаточно будет найти «WB» и нажать «Подключить».',
+    },
   },
   {
     // Сверено: claude.com/docs/connectors/custom/add-unlisted и статья справки ниже.
@@ -160,33 +184,6 @@ export const ASSISTANTS: Assistant[] = [
         },
       ],
     },
-  },
-  {
-    // Формат mcp.json подтверждён официальным гайдом GitHub для Cursor
-    // (github/github-mcp-server, docs/installation-guides/install-cursor.md);
-    // сами страницы cursor.com из среды сборки не открылись.
-    id: 'cursor',
-    name: 'Cursor',
-    sub: 'Редактор кода с ИИ, теперь Grok Build',
-    logo: { kind: 'glyph', glyph: 'cursor', bg: '#14120B', fg: '#fff' },
-    status: 'ready',
-    verified: 'excerpt',
-    docUrl: 'https://cursor.com/docs/mcp',
-    requirement:
-      'С конца ноября 2026 года Cursor называется Grok Build. Путь к файлу ниже взят из действующего руководства GitHub; если он не сработает, сверьтесь с документацией.',
-    steps: [
-      {
-        text: 'Откройте или создайте файл `~/.cursor/mcp.json` — он действует для всех проектов. Для одного проекта подойдёт `.cursor/mcp.json` в его корне.',
-      },
-      {
-        text: 'Добавьте сервер `wb` в `mcpServers`:',
-        code: json({ mcpServers: { [MCP_NAME]: { url: MCP_URL } } }),
-        codeLabel: '~/.cursor/mcp.json',
-        note: 'Если в файле уже есть другие серверы, добавьте только запись `wb` внутрь существующего `mcpServers`.',
-      },
-      { text: 'Сохраните файл и перезапустите редактор.' },
-      { text: 'Проверьте, что `wb` появился в списке MCP-серверов в настройках редактора.' },
-    ],
   },
   {
     // Справка Perplexity прочитана только в выдержках.

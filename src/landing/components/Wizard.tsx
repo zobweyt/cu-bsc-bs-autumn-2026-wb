@@ -69,14 +69,12 @@ function Instruction({ a }: { a: Assistant }) {
   if (a.status === 'soon') {
     return (
       <div className="soon">
-        <span className="badge badge--soon">Скоро</span>
-        <h4 className="soon__title">Нужно размещение в каталоге плагинов</h4>
-        <p className="soon__text">
-          Когда WB разместят в каталоге плагинов ГигаАгента, достаточно будет найти «WB» и нажать «Подключить».
-        </p>
+        <span className="badge badge--soon">{a.soon?.badge ?? 'Скоро'}</span>
+        <h4 className="soon__title">{a.soon?.title}</h4>
+        <p className="soon__text">{a.soon?.text}</p>
         <button type="button" className="btn btn--primary" disabled>
           Подключить
-          <span className="badge badge--soon badge--onbtn">Скоро</span>
+          <span className="badge badge--soon badge--onbtn">{a.soon?.badge ?? 'Скоро'}</span>
         </button>
         <p className="soon__hint">А пока попробуйте в любом другом ассистенте — подключение занимает пару минут.</p>
       </div>
@@ -308,7 +306,7 @@ export function Wizard() {
                           <span className="tile__name">{it.name}</span>
                           <span className="tile__sub">{it.sub}</span>
                         </span>
-                        {it.status === 'soon' && <span className="badge badge--soon tile__badge">Скоро</span>}
+                        {it.status === 'soon' && <span className="badge badge--soon tile__badge">{it.soon?.badge ?? 'Скоро'}</span>}
                         <span className="tile__check" aria-hidden="true">
                           <LuCheck />
                         </span>
