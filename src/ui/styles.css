@@ -704,16 +704,14 @@ svg {
 .track { display: flex; gap: 4px; margin: 16px 0 0; padding: 0; list-style: none; }
 .track-step { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .track-bar { height: 4px; border-radius: 4px; background: var(--track); position: relative; overflow: hidden; }
-.track-step.done .track-bar { background: var(--wb); }
-.track-step.now .track-bar::after { content: ''; position: absolute; inset: 0; border-radius: 4px; background: var(--wb); transform-origin: left; animation: track-fill 1.6s var(--ease) infinite alternate; }
-@keyframes track-fill { from { transform: scaleX(.35); } to { transform: scaleX(1); } }
+.track-step.done .track-bar, .track-step.now .track-bar { background: var(--wb); }
 .track-label { font-size: 11.5px; line-height: 1.25; color: var(--muted); }
 .track-step.done .track-label, .track-step.now .track-label { color: var(--ink); font-weight: 600; }
 .dlv-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
 .crow-price .price-plain { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .order-item .order-foot { justify-content: space-between; }
 .order-details .track { margin: 12px 0 8px; }
-@media (prefers-reduced-motion: reduce) { .track-step.now .track-bar::after, .spin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 
 /* Блок покупки: кнопка не ломается на строки — если рядом со счётчиком тесно, уходит под него */
 .buy-row { flex-wrap: wrap; }
