@@ -117,14 +117,8 @@ export function plural(n: number, forms: [string, string, string]): string {
 export function ViewHead({ title, sub }: { title: string; sub?: string }): ReactNode {
   return (
     <div className="view-head">
-      <span className="view-mark" aria-hidden="true">
-        WB
-      </span>
-      <div className="view-headtext">
-        <h2 className="view-title">{title}</h2>
-        {sub && <p className="view-sub">{sub}</p>}
-      </div>
-      <span className="view-tag">тестовый каталог</span>
+      <h2 className="view-title">{title}</h2>
+      {sub && <p className="view-sub">{sub}</p>}
     </div>
   );
 }
