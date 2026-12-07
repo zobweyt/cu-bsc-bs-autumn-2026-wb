@@ -22,17 +22,22 @@ async function call(name: string, args: Record<string, unknown> = {}): Promise<a
 }
 
 await fetch(base + '/reset', { method: 'POST' }).catch(() => {});
+const probe = await call('search_products', { query: 'мышь', wireless: true, silent: true, maxPrice: 3000 });
+// Один товар из подборки и пара соседних — в избранном, чтобы на скриншотах было видно сердечко.
+await call('favorites_toggle', { id: probe.products[1].id, on: true });
+await call('favorites_toggle', { id: probe.products[2].id, on: true });
 const search = await call('search_products', { query: 'мышь', wireless: true, silent: true, maxPrice: 3000 });
 const first = search.products[0];
 const product = await call('show_product', { id: first.id });
 await call('cart_add', { id: first.id, qty: 1 });
 await call('cart_add', { id: search.products[1].id, qty: 2 });
 const cart = await call('show_cart');
+const favorites = await call('show_favorites');
 const checkout = await call('checkout');
 const order = await call('show_order', { id: checkout.order.id });
 const orders = await call('show_orders');
 const stats = await call('show_stats');
-const fixtures: Record<string, unknown> = { search, product, cart, order, orders, stats };
+const fixtures: Record<string, unknown> = { search, product, cart, favorites, order, orders, stats };
 
 const mock = `
 import { useEffect, useState } from 'react';

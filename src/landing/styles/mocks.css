@@ -1167,3 +1167,57 @@ svg {
 .ios__stack {
   bottom: 122px;
 }
+
+/* Карточка на баннере: рейтинг и кнопка с датой вместо отметок */
+.scene__rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #868695;
+  white-space: nowrap;
+}
+
+.scene__rating svg {
+  width: 10px;
+  height: 10px;
+  fill: #ff8a1f;
+  stroke: #ff8a1f;
+}
+
+.scene__rating b {
+  font-weight: 500;
+  color: #242424;
+}
+
+.scene__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #a73afd;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.scene__btn svg {
+  width: 11px;
+  height: 11px;
+}
+
+.scene--s .scene__rating {
+  font-size: 9px;
+}
+
+.scene--s .scene__btn {
+  margin-top: 4px;
+  padding: 3px 7px;
+  font-size: 9px;
+}

@@ -122,14 +122,14 @@ function Verify() {
           <li>
             <LuCheck aria-hidden="true" />
             <span>
-              У каждого товара отмечены ваши условия: <b className="mark mark--ok">✓</b> выполнено,{' '}
-              <b className="mark mark--no">✗</b> не выполнено или <b className="mark mark--na">нет данных</b>.
+              У каждого товара — цена, рейтинг и дата доставки. Сердечко добавляет товар в избранное, кнопка — в
+              корзину.
             </span>
           </li>
           <li>
             <LuCheck aria-hidden="true" />
             <span>
-              В тестовом каталоге нет мыши под все три условия сразу — ассистент честно скажет об этом и покажет
+              В тестовом каталоге нет мыши под все три условия сразу — ассистент скажет об этом и покажет
               ближайшие варианты.
             </span>
           </li>
@@ -143,7 +143,7 @@ function Verify() {
         </p>
       </div>
       <figure className="verify__shot">
-        <img src="./assets/01_search.png" alt="Ожидаемый ответ: три карточки с отметками условий" loading="lazy" decoding="async" width="1200" height="1500" />
+        <img src="./assets/01_search.png" alt="Ожидаемый ответ: три карточки товаров с ценой, рейтингом и датой доставки" loading="lazy" decoding="async" width="1200" height="1500" />
         <figcaption>Так выглядит ответ в прототипе</figcaption>
       </figure>
     </div>

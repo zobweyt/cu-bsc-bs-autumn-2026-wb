@@ -4,11 +4,12 @@
 React (только гостевые вьюхи в `src/ui/views/*.tsx`). Только Bun, без serverless.
 
 - Точка входа: `src/server.ts` (Bun.serve) → `src/mcp/server.ts`.
-- Тулы по доменам: `src/mcp/tools/{search,cart,orders,stats}.ts`; схемы в `src/mcp/schemas.ts`.
+- Тулы по доменам: `src/mcp/tools/{search,cart,favorites,orders,stats}.ts`; схемы в `src/mcp/schemas.ts`.
 - Ресурсы: `src/mcp/resources.ts` (читает `dist/ui/*.html` с диска).
-- Стор: `src/store/{cart,orders,metrics,format,catalog}.ts`; данные: `src/store/data.json`
+- Стор: `src/store/{cart,favorites,orders,metrics,format,catalog}.ts`; данные: `src/store/data.json`
   (собирается `bun scripts/gen-catalog.ts` — товары править там, не в JSON).
-- Поиск по условиям и проверки ✓/✗: `src/store/catalog.ts`, тесты — `src/store/catalog.test.ts` (`bun test`).
+- Поиск по условиям: `src/store/catalog.ts`, тесты — `src/store/catalog.test.ts` (`bun test`). Отметки ✓/✗ по условиям
+  покупателю не показываются (ни в виджетах, ни на лендинге) — только текстом ассистенту, что не подошло у ближайших вариантов.
 - Перед коммитом: `bun run check` (сборка UI и лендинга + tsc + тесты).
 - Граница MVP: `checkout` только передаёт корзину в оформление WB (имитация); оплату в чат не переносить.
 - Вьюхи: `src/ui/views/*.tsx` → `dist/ui/*.html` (`bun run build:ui`).
@@ -22,4 +23,6 @@ React (только гостевые вьюхи в `src/ui/views/*.tsx`). Тол
   или транспорта обновлять и его.
 - Знак в шапке лендинга — текстовый (`components/ui.tsx`); фавикон — значок, переданный заказчиком (`src/landing/public/favicon.svg`).
 - Иконки — `react-icons` (`lu` для интерфейса, `pi` для иллюстраций товаров; в макете пушей — `io5` и `md` как системные значки iOS и Android); анимации лендинга — `motion` и `torph`, вибро-отклик — `web-haptics`.
-- Виджеты (`src/ui`) оформлены в стиле лендинга; картинку товара рисует `ProductArt` по названию, а не `image` из данных.
+- Виджеты (`src/ui`) повторяют витрину WB по референсам заказчика: карточка — фото с сердечком и плашкой, красная цена,
+  «бренд / название», рейтинг, кнопка с датой доставки; корзина — строки с количеством, сердечком и урной, итог с кнопкой.
+  Картинку товара рисует `ProductArt` по названию, а не `image` из данных. Карточки в моках лендинга — в том же виде.

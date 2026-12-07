@@ -3,47 +3,14 @@ import { TextMorph } from 'torph/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { findAssistant } from '../data/assistants';
 import { LogoBadge } from './ui';
-import { LuArrowUp, LuCheck, LuPlus, LuShoppingBag, LuX } from 'react-icons/lu';
+import { LuArrowUp, LuHeart, LuPlus, LuShoppingBag, LuShoppingCart, LuStar } from 'react-icons/lu';
 
 // Данные карточек — из ответа прототипа на этот же запрос в тестовом каталоге:
-// под все три условия товара нет, ассистент показывает три ближайших.
+// под все три условия товара нет, ассистент показывает три ближайших. Вид карточки — как у виджета.
 const PRODUCTS = [
-  {
-    brand: 'ClickMate',
-    name: 'Мышь Silent Pro M330',
-    price: '3 490 ₽',
-    old: '3 880 ₽',
-    tone: 'graphite',
-    checks: [
-      { ok: true, text: 'беспроводная' },
-      { ok: true, text: 'бесшумная' },
-      { ok: false, text: 'дороже на 490 ₽' },
-    ],
-  },
-  {
-    brand: 'TravelMouse',
-    name: 'Мышь Slim Travel',
-    price: '1 510 ₽',
-    old: '1 840 ₽',
-    tone: 'pearl',
-    checks: [
-      { ok: true, text: 'беспроводная' },
-      { ok: false, text: 'не бесшумная' },
-      { ok: true, text: 'до 3 000 ₽' },
-    ],
-  },
-  {
-    brand: 'ClickMate',
-    name: 'Мышь Quiet Click S2',
-    price: '2 550 ₽',
-    old: '3 190 ₽',
-    tone: 'lilac',
-    checks: [
-      { ok: false, text: 'кабель USB' },
-      { ok: true, text: 'бесшумная' },
-      { ok: true, text: 'до 3 000 ₽' },
-    ],
-  },
+  { brand: 'ClickMate', name: 'Мышь Silent Pro M330', price: '3 490 ₽', old: '3 880 ₽', tone: 'graphite', rating: '4,4', reviews: '693', date: '8 дек.', fav: false, sale: false },
+  { brand: 'TravelMouse', name: 'Мышь Slim Travel', price: '1 510 ₽', old: '1 840 ₽', tone: 'pearl', rating: '4,3', reviews: '2 082', date: '8 дек.', fav: true, sale: true },
+  { brand: 'ClickMate', name: 'Мышь Quiet Click S2', price: '2 550 ₽', old: '3 190 ₽', tone: 'lilac', rating: '4,8', reviews: '3 313', date: '13 дек.', fav: false, sale: true },
 ] as const;
 
 const TONES = {
@@ -97,7 +64,7 @@ const TIMELINE = [350, 1100, 2500, 3800, 5100];
 const DONE = TIMELINE.length;
 
 /**
- * Живой мок окна ассистента в hero: запрос, «думает», честный ответ, три карточки.
+ * Живой мок окна ассистента в hero: запрос, «думает», ответ, три карточки.
  * В готовом HTML диалог показан целиком; после загрузки он проигрывается по шагам.
  */
 export function ChatMock() {
@@ -213,6 +180,10 @@ export function ChatMock() {
             <li className="pcard" key={p.name} style={{ '--i': i } as CSSProperties}>
               <div className={`pcard__img pcard__img--${p.tone}`}>
                 <MouseArt tone={p.tone} id={`m${i}`} />
+                <span className={'pcard__fav' + (p.fav ? ' is-on' : '')} aria-hidden="true">
+                  <LuHeart />
+                </span>
+                {p.sale && <span className="pcard__sale">Распродажа</span>}
               </div>
               <div className="pcard__info">
                 <p className="pcard__price">
@@ -221,15 +192,14 @@ export function ChatMock() {
                 <p className="pcard__name">
                   <b>{p.brand}</b> / {p.name}
                 </p>
-                <ul className="pcard__checks">
-                  {p.checks.map((c, k) => (
-                    <li key={c.text} className={c.ok ? 'chk chk--ok' : 'chk chk--no'} style={{ '--k': k } as CSSProperties}>
-                      {c.ok ? <LuCheck aria-hidden="true" /> : <LuX aria-hidden="true" />}
-                      <span className="sr-only">{c.ok ? 'Выполнено: ' : 'Не выполнено: '}</span>
-                      {c.text}
-                    </li>
-                  ))}
-                </ul>
+                <p className="pcard__rating">
+                  <LuStar aria-hidden="true" />
+                  <b>{p.rating}</b> · {p.reviews}
+                </p>
+                <span className="pcard__btn">
+                  <LuShoppingCart aria-hidden="true" />
+                  {p.date}
+                </span>
               </div>
             </li>
           ))}

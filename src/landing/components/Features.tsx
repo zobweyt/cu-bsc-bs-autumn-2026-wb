@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react';
-import { LuCheck, LuCopy, LuFileSearch, LuMessageCircleHeart, LuPackageCheck, LuShoppingCart, LuSlidersHorizontal, LuTable2 } from 'react-icons/lu';
+import { LuCheck, LuCopy, LuHeart, LuMessageCircleHeart, LuPackageCheck, LuShoppingCart, LuSlidersHorizontal, LuTag } from 'react-icons/lu';
 import { FEATURES, PROMPTS } from '../data/content';
 import { SectionHead, cx, useCopy } from './ui';
 
 const ICONS = {
   sliders: LuSlidersHorizontal,
   honest: LuMessageCircleHeart,
-  source: LuFileSearch,
-  table: LuTable2,
+  source: LuTag,
+  heart: LuHeart,
   cart: LuShoppingCart,
   checkout: LuPackageCheck,
 } as const;

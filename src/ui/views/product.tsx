@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import { fmt, fmtRating, deliveryDate, ProductArt, ViewHead, plural, Star, BoxIcon, Stock, Loading, Stuck, ErrorBox, useStuckNotice, useHostTheme, type Product } from '../shared';
+import { fmt, fmtRating, deliveryDate, ProductArt, ViewHead, plural, Star, BoxIcon, CartIcon, FavButton, Stock, Loading, Stuck, ErrorBox, useStuckNotice, useHostTheme, type Product } from '../shared';
 
 function ProductView() {
   const [product, setProduct] = useState<Product | null>(null);
@@ -14,7 +14,7 @@ function ProductView() {
   const [err, setErr] = useState('');
 
   const { app, error } = useApp({
-    appInfo: { name: 'shop', version: '3.1.0' },
+    appInfo: { name: 'shop', version: '3.2.0' },
     capabilities: {},
     onAppCreated: (a: McpApp) => {
       a.ontoolresult = (res) => {
@@ -43,6 +43,17 @@ function ProductView() {
       setTimeout(() => setAdded(false), 1500);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function fav() {
+    const on = !product!.favorite;
+    setProduct((p) => (p ? { ...p, favorite: on } : p));
+    try {
+      const res = await app!.callServerTool({ name: 'favorites_toggle', arguments: { id: product!.id, on } });
+      if (res.isError) setProduct((p) => (p ? { ...p, favorite: !on } : p));
+    } catch {
+      setProduct((p) => (p ? { ...p, favorite: !on } : p));
     }
   }
 
@@ -93,7 +104,11 @@ function ProductView() {
       <ViewHead title="Товар" sub={`${product.tags[0] ?? 'Каталог'} · ${article}`} />
       <div className="product-page">
         <div className="panel product-detail">
-          <ProductArt title={product.title} seed={product.id} className="art-hero" />
+          <div className="hero-media">
+            <ProductArt title={product.title} seed={product.id} className="art-hero" />
+            <FavButton on={product.favorite} title={product.title} onToggle={fav} />
+            {product.discount >= 15 && <span className="sale">Распродажа</span>}
+          </div>
           <div className="brand-row">
             <span className="brand-pill">{product.brand}</span>
             <Stock left={product.stock} />
@@ -128,8 +143,7 @@ function ProductView() {
         <div className="panel buybox">
           <div className="prices">
             <span className="price-wallet">{fmt(product.price)}</span>
-            <span className="price-old">{fmt(product.oldPrice)}</span>
-            <span className="badge-discount">−{product.discount}%</span>
+            {product.oldPrice > product.price && <span className="price-old">{fmt(product.oldPrice)}</span>}
           </div>
           <p className="delivery-line">
             <BoxIcon /> Доставка {delivery}
@@ -145,6 +159,7 @@ function ProductView() {
               </button>
             </div>
             <button className={'btn btn-lg' + (added ? ' btn-done' : '')} disabled={busy || buying} onClick={add}>
+              <CartIcon />
               {busy ? 'Добавляем…' : added ? 'Добавлено' : `В корзину · ${fmt(product.price * qty)}`}
             </button>
           </div>

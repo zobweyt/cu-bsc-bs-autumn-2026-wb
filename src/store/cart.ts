@@ -1,6 +1,17 @@
 import { findProduct } from './catalog.js';
+import { isFavorite } from './favorites.js';
 
-export type CartLine = { id: string; title: string; price: number; oldPrice: number; image: string; qty: number };
+export type CartLine = {
+  id: string;
+  title: string;
+  brand: string;
+  price: number;
+  oldPrice: number;
+  image: string;
+  qty: number;
+  deliveryDays: number;
+  favorite: boolean;
+};
 
 const cart = new Map<string, number>();
 
@@ -10,7 +21,17 @@ export function getCart() {
   cart.forEach((qty, id) => {
     const p = findProduct(id);
     if (!p) return;
-    lines.push({ id: p.id, title: p.title, price: p.price, oldPrice: p.oldPrice, image: p.image, qty });
+    lines.push({
+      id: p.id,
+      title: p.title,
+      brand: p.brand,
+      price: p.price,
+      oldPrice: p.oldPrice,
+      image: p.image,
+      qty,
+      deliveryDays: p.deliveryDays,
+      favorite: isFavorite(p.id),
+    });
     total += p.price * qty;
   });
   const count = lines.reduce((n, l) => n + l.qty, 0);

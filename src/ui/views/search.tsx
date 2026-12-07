@@ -2,35 +2,19 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import {
-  fmt,
-  fmtRating,
-  deliveryDate,
-  plural,
-  Star,
-  TruckIcon,
-  Empty,
-  CartIcon,
-  Checks,
-  ProductArt,
-  Loading,
-  Stuck,
-  ViewHead,
-  useStuckNotice,
-  useHostTheme,
-  type SearchHit,
-} from '../shared';
+import { Empty, CartIcon, ProductCard, Loading, Stuck, ViewHead, useStuckNotice, useHostTheme, type Product } from '../shared';
 
-type Result = { conditions: string[]; exact: boolean; products: SearchHit[] };
+type Result = { conditions: string[]; exact: boolean; products: Product[] };
 const EMPTY: Result = { conditions: [], exact: true, products: [] };
 
 function SearchView() {
   const [result, setResult] = useState<Result>(EMPTY);
   const [added, setAdded] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [favBusy, setFavBusy] = useState<Record<string, boolean>>({});
 
   const { app, error } = useApp({
-    appInfo: { name: 'shop', version: '3.1.0' },
+    appInfo: { name: 'shop', version: '3.2.0' },
     capabilities: {},
     onAppCreated: (a: McpApp) => {
       a.ontoolresult = (res) => {
@@ -47,7 +31,7 @@ function SearchView() {
 
   const { conditions, exact, products } = result;
 
-  async function add(p: SearchHit) {
+  async function add(p: Product) {
     setBusy((b) => ({ ...b, [p.id]: true }));
     try {
       await app!.callServerTool({ name: 'cart_add', arguments: { id: p.id, qty: 1 } });
@@ -57,14 +41,30 @@ function SearchView() {
     }
   }
 
+  async function fav(p: Product) {
+    const on = !p.favorite;
+    const mark = (value: boolean) =>
+      setResult((r) => ({ ...r, products: r.products.map((x) => (x.id === p.id ? { ...x, favorite: value } : x)) }));
+    setFavBusy((b) => ({ ...b, [p.id]: true }));
+    mark(on);
+    try {
+      const res = await app!.callServerTool({ name: 'favorites_toggle', arguments: { id: p.id, on } });
+      if (res.isError) mark(!on);
+    } catch {
+      mark(!on);
+    } finally {
+      setFavBusy((b) => ({ ...b, [p.id]: false }));
+    }
+  }
+
   const sub = !products.length
     ? 'Ничего не найдено'
     : exact
-      ? `Подходят под все условия: ${products.length}`
+      ? `Подходят под запрос: ${products.length}`
       : 'Полностью подходящих нет — ближайшие варианты';
 
   // Просим ассистента открыть карточку: вьюха сама другой тул не показывает.
-  const details = (p: SearchHit) =>
+  const details = (p: Product) =>
     app!.sendMessage({ role: 'user', content: [{ type: 'text', text: `Покажи карточку товара «${p.title}» (#${p.id}).` }] });
 
   return (
@@ -83,62 +83,19 @@ function SearchView() {
         <Empty icon={<CartIcon />} title="По этим условиям ничего нет" hint="Попробуйте ослабить одно из условий — например, поднять бюджет." />
       )}
       <div className="product-grid">
-        {products.map((p, i) => {
-          const done = !!added[p.id];
-          const loading = !!busy[p.id];
-          const met = p.checks.filter((c) => c.ok === true).length;
-          const all = p.checks.length;
-          const full = all > 0 && met === all;
-          return (
-            <article className={'product-card' + (full ? ' product-card-full' : '')} key={p.id} style={{ animationDelay: i * 70 + 'ms' }}>
-              <div className="product-media">
-                <ProductArt title={p.title} seed={p.id} />
-                {all > 0 && (
-                  <span className={'match ' + (full ? 'match-full' : 'match-part')}>
-                    {full ? 'Все условия' : `${met} из ${all} условий`}
-                  </span>
-                )}
-              </div>
-              <div className="product-body">
-                <div className="prices">
-                  <span className="price-hot">{fmt(p.price)}</span>
-                  <span className="price-old">{fmt(p.oldPrice)}</span>
-                  <span className="badge-discount">−{p.discount}%</span>
-                </div>
-                <h3 className="product-title">
-                  <b>{p.brand}</b> {p.title}
-                </h3>
-                <Checks checks={p.checks} />
-                <div className="product-meta">
-                  <span className="rating">
-                    <Star />
-                    <b>{fmtRating(p.rating)}</b>
-                    <span>
-                      ({p.reviews.toLocaleString('ru-RU')} {plural(p.reviews, ['оценка', 'оценки', 'оценок'])})
-                    </span>
-                  </span>
-                  <span className="delivery">
-                    <TruckIcon /> {deliveryDate(p.deliveryDays)}
-                  </span>
-                </div>
-                <div className="product-actions">
-                  <button
-                    className={'btn' + (done ? ' btn-done' : '')}
-                    disabled={done || loading}
-                    onClick={() => add(p)}
-                    aria-label={done ? `${p.title} уже в корзине` : `Добавить ${p.title} в корзину`}
-                  >
-                    <CartIcon />
-                    {done ? 'В корзине' : loading ? 'Добавляем…' : 'В корзину'}
-                  </button>
-                  <button className="btn-link" onClick={() => details(p)}>
-                    Подробнее
-                  </button>
-                </div>
-              </div>
-            </article>
-          );
-        })}
+        {products.map((p, i) => (
+          <ProductCard
+            key={p.id}
+            p={p}
+            index={i}
+            inCart={!!added[p.id]}
+            adding={!!busy[p.id]}
+            favBusy={!!favBusy[p.id]}
+            onAdd={() => add(p)}
+            onFav={() => fav(p)}
+            onOpen={() => details(p)}
+          />
+        ))}
       </div>
       {products.length > 0 && <p className="meta-line foot-line">Данные из каталога WB · тестовый каталог</p>}
     </>

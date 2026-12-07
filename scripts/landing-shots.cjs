@@ -37,7 +37,7 @@ async function main() {
   if (existsSync(preview) && (!only || 'screens'.includes(only))) {
     const ctx = await browser.newContext({ viewport: { width: 480, height: 600 }, deviceScaleFactor: 2.5, locale: 'ru-RU' });
     const page = await ctx.newPage();
-    const names = { search: '01_search', product: '02_product', cart: '03_cart', order: '04_order', stats: '05_stats' };
+    const names = { search: '01_search', product: '02_product', cart: '03_cart', order: '04_order', stats: '05_stats', favorites: '06_favorites' };
     for (const [view, file] of Object.entries(names)) {
       await page.goto('file://' + path.join(preview, view + '.html'));
       await page.evaluate(() => document.fonts.ready);

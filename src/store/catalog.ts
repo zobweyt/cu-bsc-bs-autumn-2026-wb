@@ -1,4 +1,5 @@
 import data from './data.json';
+import { isFavorite } from './favorites.js';
 
 // Характеристики товара. Типизированные поля — те, по которым работают фильтры
 // поиска; если поля у товара нет, фильтр честно отвечает «нет данных», а не
@@ -243,11 +244,11 @@ export function searchProducts(query: string, input: Filters = {}): SearchResult
 // чтобы и вьюха, и ассистент показывали одно и то же.
 export function productView(p: Product) {
   const { specs, ...rest } = p;
-  return { ...rest, specs: specList(specs) };
+  return { ...rest, specs: specList(specs), favorite: isFavorite(p.id) };
 }
 
 // Текстовая строка для ассистента: только поля из данных, без догадок.
-export function productLine(p: Product, checks?: Check[]): string {
+export function productLine(p: Product, unmet?: Check[]): string {
   const specs = specList(p.specs).map((s) => `${s.label}: ${s.value}`);
   const parts = [
     `#${p.id} ${p.title} (${p.brand}) — ${rub(p.price)}`,
@@ -255,8 +256,7 @@ export function productLine(p: Product, checks?: Check[]): string {
   ];
   if (specs.length) parts.push(specs.join('; '));
   else parts.push('характеристик в данных нет');
-  if (checks?.length) {
-    parts.push(checks.map((c) => `${c.ok === true ? '✓' : c.ok === false ? '✗' : '?'} ${c.condition} (${c.detail})`).join(', '));
-  }
+  const miss = (unmet ?? []).filter((c) => c.ok !== true);
+  if (miss.length) parts.push('не подходит: ' + miss.map((c) => c.detail).join(', '));
   return parts.join(' | ');
 }

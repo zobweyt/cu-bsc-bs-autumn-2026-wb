@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
 import type { IconType } from 'react-icons';
-import { LuBadgeCheck, LuCheck, LuCircleHelp, LuMessageCircle, LuPackage, LuShoppingCart, LuStore, LuThumbsUp, LuTruck, LuWallet, LuX } from 'react-icons/lu';
+import { LuBadgeCheck, LuHeart, LuMessageCircle, LuPackage, LuShoppingCart, LuStore, LuThumbsUp, LuTrash2, LuTruck, LuWallet } from 'react-icons/lu';
 import {
   PiApertureDuotone, PiBackpackDuotone, PiBatteryChargingDuotone, PiBootDuotone, PiCameraDuotone, PiDeviceMobileDuotone,
   PiDeviceTabletDuotone, PiDiscDuotone, PiDroneDuotone, PiGameControllerDuotone, PiHandbagDuotone, PiHardDrivesDuotone,
@@ -12,7 +12,6 @@ import {
 } from 'react-icons/pi';
 
 export type Spec = { key: string; label: string; value: string };
-export type Check = { condition: string; ok: boolean | null; detail: string };
 // Все витринные поля приходят с сервера — вьюха ничего не досчитывает,
 // чтобы карточка и ответ ассистента совпадали.
 export type Product = {
@@ -29,9 +28,19 @@ export type Product = {
   image: string;
   tags: string[];
   specs: Spec[];
+  favorite: boolean;
 };
-export type SearchHit = Product & { checks: Check[] };
-export type CartLine = { id: string; title: string; price: number; oldPrice: number; image: string; qty: number };
+export type CartLine = {
+  id: string;
+  title: string;
+  brand: string;
+  price: number;
+  oldPrice: number;
+  image: string;
+  qty: number;
+  deliveryDays: number;
+  favorite: boolean;
+};
 export type Cart = { lines: CartLine[]; total: number; count: number };
 export type OrderItem = { id: string; title: string; price: number; qty: number };
 export type OrderView = {
@@ -176,13 +185,14 @@ export function Stock({ left }: { left: number }): ReactNode {
 
 export function Star(): ReactNode {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="#ff8a00" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="#ff8a1f" aria-hidden="true">
       <path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" />
     </svg>
   );
 }
 
-export const CartIcon = (): ReactNode => <LuShoppingCart size={16} aria-hidden="true" />;
+export const CartIcon = (): ReactNode => <LuShoppingCart size={17} aria-hidden="true" />;
+export const HeartIcon = (): ReactNode => <LuHeart size={22} aria-hidden="true" />;
 export const CheckBadge = (): ReactNode => <LuBadgeCheck size={14} aria-hidden="true" />;
 export const ThumbUp = (): ReactNode => <LuThumbsUp size={12} aria-hidden="true" />;
 export const ChatIcon = (): ReactNode => <LuMessageCircle size={13} aria-hidden="true" />;
@@ -204,22 +214,93 @@ export function Empty({ icon, title, hint }: { icon: ReactNode; title: string; h
   );
 }
 
-// Чипы условий покупателя: ✓ выполнено, ✗ нет, ? нет данных в карточке
-export function Checks({ checks }: { checks: Check[] }): ReactNode {
-  if (!checks.length) return null;
+/** Сердечко «в избранное»: на фото карточки и в строке корзины. */
+export function FavButton({
+  on,
+  disabled,
+  title,
+  onToggle,
+  className,
+}: {
+  on: boolean;
+  disabled?: boolean;
+  title: string;
+  onToggle: () => void;
+  className?: string;
+}): ReactNode {
   return (
-    <ul className="checks" aria-label="Условия покупателя">
-      {checks.map((c) => (
-        <li
-          key={c.condition}
-          className={'check ' + (c.ok === true ? 'check-ok' : c.ok === false ? 'check-fail' : 'check-unknown')}
-          title={c.detail}
-        >
-          {c.ok === true ? <LuCheck aria-label="выполнено:" /> : c.ok === false ? <LuX aria-label="не выполнено:" /> : <LuCircleHelp aria-label="нет данных:" />}
-          <span>{c.ok === true ? c.condition : c.detail}</span>
-        </li>
-      ))}
-    </ul>
+    <button
+      type="button"
+      className={'fav' + (on ? ' fav-on' : '') + (className ? ' ' + className : '')}
+      aria-pressed={on}
+      aria-label={on ? `Убрать ${title} из избранного` : `Добавить ${title} в избранное`}
+      disabled={disabled}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+    >
+      <LuHeart aria-hidden="true" />
+    </button>
+  );
+}
+
+export const TrashIcon = (): ReactNode => <LuTrash2 size={18} aria-hidden="true" />;
+
+/** Карточка товара как на витрине WB: фото с сердечком, цена, бренд / название, рейтинг, кнопка с датой доставки. */
+export function ProductCard({
+  p,
+  index = 0,
+  inCart,
+  adding,
+  favBusy,
+  onAdd,
+  onFav,
+  onOpen,
+}: {
+  p: Product;
+  index?: number;
+  inCart: boolean;
+  adding: boolean;
+  favBusy: boolean;
+  onAdd: () => void;
+  onFav: () => void;
+  onOpen: () => void;
+}): ReactNode {
+  return (
+    <article className="pcard" style={{ animationDelay: index * 70 + 'ms' }}>
+      <div className="pcard-media">
+        <button type="button" className="pcard-open" onClick={onOpen} aria-label={`Открыть карточку: ${p.title}`}>
+          <ProductArt title={p.title} seed={p.id} />
+        </button>
+        <FavButton on={p.favorite} disabled={favBusy} title={p.title} onToggle={onFav} />
+        {p.discount >= 15 && <span className="sale">Распродажа</span>}
+      </div>
+      <div className="pcard-prices">
+        <span className="price-hot">{fmt(p.price)}</span>
+        {p.oldPrice > p.price && <span className="price-old">{fmt(p.oldPrice)}</span>}
+      </div>
+      <p className="pcard-name">
+        <b>{p.brand}</b> / {p.title}
+      </p>
+      <p className="pcard-rating">
+        <Star />
+        <b>{fmtRating(p.rating)}</b>
+        <span>
+          · {p.reviews.toLocaleString('ru-RU')} {plural(p.reviews, ['оценка', 'оценки', 'оценок'])}
+        </span>
+      </p>
+      <button
+        type="button"
+        className={'btn' + (inCart ? ' btn-done' : '')}
+        disabled={inCart || adding}
+        onClick={onAdd}
+        aria-label={inCart ? `${p.title} уже в корзине` : `Добавить ${p.title} в корзину, доставка ${deliveryDate(p.deliveryDays)}`}
+      >
+        <CartIcon />
+        {inCart ? 'В корзине' : adding ? 'Добавляем…' : deliveryDate(p.deliveryDays)}
+      </button>
+    </article>
   );
 }
 
@@ -296,7 +377,7 @@ export function Stepper({
 }): ReactNode {
   return (
     <div className="stepper">
-      <button disabled={disabled} aria-label={qty <= 1 ? 'Убрать из корзины' : 'Убавить'} onClick={() => onChange(qty - 1)}>
+      <button disabled={disabled || qty <= 1} aria-label="Убавить" onClick={() => onChange(qty - 1)}>
         −
       </button>
       <span className="qty">{qty}</span>

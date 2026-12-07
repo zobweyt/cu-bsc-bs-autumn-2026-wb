@@ -3,11 +3,11 @@ import { registerAppTool } from '@modelcontextprotocol/ext-apps/server';
 import { z } from 'zod';
 import { searchProducts, findProduct, productView, productLine, specList } from '../../store/catalog.js';
 import { trackSearch, trackView } from '../../store/metrics.js';
-import { ProductSchema, SearchHitSchema } from '../schemas.js';
+import { ProductSchema } from '../schemas.js';
 import { UI } from '../resources.js';
 
 export function registerSearchTools(server: McpServer) {
-  // Поиск по условиям: точные совпадения или честное «под все условия нет» + ближайшие
+  // Поиск по условиям: точные совпадения или «под все условия нет» + ближайшие
   registerAppTool(
     server,
     'search_products',
@@ -15,8 +15,7 @@ export function registerSearchTools(server: McpServer) {
       description:
         'Подбор товаров в каталоге WB по условиям покупателя. В query — только тип товара ("мышь", "клавиатура"); ' +
         'бюджет и свойства передавай отдельными параметрами. Ответ: товары, подходящие под ВСЕ условия, ' +
-        'либо exact=false и до 3 ближайших вариантов с отметкой, какое условие не выполнено. ' +
-        'Показывай покупателю не больше 3 вариантов и для каждого — какие условия выполнены по данным карточки. ' +
+        'либо exact=false и до 3 ближайших вариантов. Показывай покупателю не больше 3 вариантов. ' +
         'Если exact=false, прямо скажи, что полностью подходящего товара нет. Не утверждай свойств, которых нет в данных.',
       inputSchema: z.object({
         query: z.string().describe('Тип товара, например "мышь". Пустая строка — весь каталог'),
@@ -31,7 +30,7 @@ export function registerSearchTools(server: McpServer) {
       outputSchema: z.object({
         conditions: z.array(z.string()),
         exact: z.boolean(),
-        products: z.array(SearchHitSchema),
+        products: z.array(ProductSchema),
       }),
       _meta: { ui: { resourceUri: UI.search } },
     },
@@ -48,16 +47,16 @@ export function registerSearchTools(server: McpServer) {
       const { query, ...filters } = args;
       const res = searchProducts(query, filters);
       trackSearch(query, res.hits.length, res.conditions.length, res.exact);
-      const products = res.hits.map((h) => ({ ...productView(h.product), checks: h.checks }));
+      const products = res.hits.map((h) => productView(h.product));
 
       const cond = res.conditions.length ? `Условия: ${res.conditions.join(', ')}.` : 'Условий нет.';
       let text: string;
       if (!res.hits.length) text = `${cond} Ничего не найдено по запросу «${query}».`;
       else if (res.exact)
-        text = `${cond} Подходят под все условия: ${res.hits.length}.\n` + res.hits.map((h) => productLine(h.product, h.checks)).join('\n');
+        text = `${cond} Подходят под все условия: ${res.hits.length}.\n` + res.hits.map((h) => productLine(h.product)).join('\n');
       else
         text =
-          `${cond} Полностью подходящих товаров нет. Ближайшие варианты (✗ — что не выполнено):\n` +
+          `${cond} Полностью подходящих товаров нет. Ближайшие варианты:\n` +
           res.hits.map((h) => productLine(h.product, h.checks)).join('\n');
 
       return {

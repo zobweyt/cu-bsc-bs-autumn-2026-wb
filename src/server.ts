@@ -1,6 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { createMcpServer } from './mcp/server.js';
 import { clearCart } from './store/cart.js';
+import { clearFavorites } from './store/favorites.js';
 import { clearOrders } from './store/orders.js';
 import { resetMetrics } from './store/metrics.js';
 import { readFile } from 'node:fs/promises';
@@ -107,6 +108,7 @@ Bun.serve({
       if (req.headers.get('authorization') !== `Bearer ${token}`)
         return withCors(Response.json({ error: 'unauthorized' }, { status: 401 }));
       clearCart();
+      clearFavorites();
       clearOrders();
       resetMetrics();
       return withCors(Response.json({ ok: true }));

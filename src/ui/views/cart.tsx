@@ -2,7 +2,27 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
-import { fmt, plural, Empty, CartIcon, CheckBadge, ProductArt, Loading,  useStuckNotice,  Stuck,  ViewHead,  ErrorBox,  Stepper,  type Cart,  useHostTheme } from '../shared';
+import {
+  fmt,
+  plural,
+  deliveryDate,
+  Empty,
+  CartIcon,
+  CheckBadge,
+  FavButton,
+  TrashIcon,
+  WalletIcon,
+  ProductArt,
+  Loading,
+  useStuckNotice,
+  Stuck,
+  ViewHead,
+  ErrorBox,
+  Stepper,
+  type Cart,
+  type CartLine,
+  useHostTheme,
+} from '../shared';
 
 const EMPTY: Cart = { lines: [], total: 0, count: 0 };
 
@@ -13,7 +33,7 @@ function CartView() {
   const [doneId, setDoneId] = useState('');
 
   const { app, error } = useApp({
-    appInfo: { name: 'shop', version: '3.1.0' },
+    appInfo: { name: 'shop', version: '3.2.0' },
     capabilities: {},
     onAppCreated: (a: McpApp) => {
       a.ontoolresult = (res) => {
@@ -39,6 +59,20 @@ function CartView() {
       setCart(sc?.cart ?? EMPTY);
     } finally {
       setBusy(false);
+    }
+  }
+
+  // Сердечко в строке корзины: отмечаем сразу, откатываем, если сервер отказал.
+  async function fav(l: CartLine) {
+    const on = !l.favorite;
+    const mark = (value: boolean) =>
+      setCart((c) => ({ ...c, lines: c.lines.map((x) => (x.id === l.id ? { ...x, favorite: value } : x)) }));
+    mark(on);
+    try {
+      const res = await app!.callServerTool({ name: 'favorites_toggle', arguments: { id: l.id, on } });
+      if (res.isError) mark(!on);
+    } catch {
+      mark(!on);
     }
   }
 
@@ -93,43 +127,63 @@ function CartView() {
       {!cart.lines.length ? (
         !doneId && <Empty icon={<CartIcon />} title="Корзина пуста" hint="Попросите ассистента подобрать товар — например, «беспроводная мышь до 3 000 ₽»." />
       ) : (
-        <div className="panel">
-          {cart.lines.map((l) => (
-            <div className="card" key={l.id} data-flat="">
-              <ProductArt title={l.title} seed={l.id} />
-              <div className="card-info">
-                <div className="card-title">{l.title}</div>
-                <div className="card-meta">
-                  {fmt(l.price)} / шт
-                  {l.oldPrice > l.price && <span className="price-old">{fmt(l.oldPrice)}</span>}
+        <div className="cart">
+          <div className="panel cart-list">
+            <h2>Товары</h2>
+            {cart.lines.map((l) => (
+              <div className="crow" key={l.id}>
+                <ProductArt title={l.title} seed={l.id} />
+                <div className="crow-info">
+                  <p className="crow-title">{l.title}</p>
+                  <p className="crow-variant">{l.brand}</p>
+                  <p className="crow-date">{deliveryDate(l.deliveryDays)}</p>
+                  <div className="crow-controls">
+                    <Stepper qty={l.qty} disabled={busy} onChange={(q) => upd(l.id, q)} />
+                    <FavButton on={l.favorite} title={l.title} onToggle={() => fav(l)} className="fav-plain" />
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      disabled={busy}
+                      onClick={() => upd(l.id, 0)}
+                      aria-label={`Убрать ${l.title} из корзины`}
+                    >
+                      <TrashIcon />
+                    </button>
+                  </div>
                 </div>
-                <Stepper qty={l.qty} disabled={busy} onChange={(q) => upd(l.id, q)} />
+                <div className="crow-price">
+                  <span className="price-hot">
+                    <WalletIcon />
+                    {fmt(l.price * l.qty)}
+                  </span>
+                  {l.oldPrice > l.price && <span className="price-old">{fmt(l.oldPrice * l.qty)}</span>}
+                </div>
               </div>
-              <div className="card-side">
-                <div className="price">{fmt(l.price * l.qty)}</div>
-                <button className="btn-link btn-remove" disabled={busy} onClick={() => upd(l.id, 0)} aria-label={`Убрать ${l.title} из корзины`}>
-                  Убрать
-                </button>
-              </div>
+            ))}
+          </div>
+          <div className="panel cart-summary">
+            <h2>Товаров в заказе: {cart.count}</h2>
+            <div className="thumbs">
+              {cart.lines.map((l) => (
+                <ProductArt key={l.id} title={l.title} seed={l.id} />
+              ))}
             </div>
-          ))}
-          <div className="summary">
             {savings > 0 && (
-              <div className="summary-row summary-save">
+              <p className="cart-save">
                 <span>Выгода по скидкам</span>
                 <span>−{fmt(savings)}</span>
-              </div>
+              </p>
             )}
-            <div className="summary-row summary-total">
-              <span>Итого</span>
-              <span className="total-value">{fmt(cart.total)}</span>
-            </div>
+            <button className="btn btn-pay" disabled={busy} onClick={pay}>
+              <span>{busy ? 'Передаём в WB…' : 'Перейти к оформлению в WB'}</span>
+              <span className="btn-pay-sum">
+                <WalletIcon />
+                {fmt(cart.total)}
+              </span>
+            </button>
+            <p className="note">Подтверждение, оплата и чек — на стороне WB. Тестовый режим: переход имитируется, деньги не списываются</p>
+            {err && <ErrorBox message={err} />}
           </div>
-          <button className="btn btn-lg" disabled={busy} onClick={pay}>
-            {busy ? 'Передаём в WB…' : 'Перейти к оформлению в WB'}
-          </button>
-          <p className="note">Подтверждение, оплата и чек — на стороне WB. Тестовый режим: переход имитируется, деньги не списываются</p>
-          {err && <ErrorBox message={err} />}
         </div>
       )}
     </>

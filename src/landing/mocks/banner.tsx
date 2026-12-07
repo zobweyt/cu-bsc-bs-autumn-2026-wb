@@ -1,10 +1,10 @@
-import { LuCheck, LuHeart, LuMapPin, LuSearch, LuShoppingCart, LuUser, LuX } from 'react-icons/lu';
+import { LuHeart, LuMapPin, LuSearch, LuShoppingCart, LuStar, LuUser } from 'react-icons/lu';
 import { MouseArt } from '../components/ChatMock';
 import { WbLogo } from './WbLogo';
 
 const NOTE = 'Макет для презентации · концепт студенческого проекта ЦУ · не является официальным материалом WB';
 
-/** Мини-сцена справа на баннере: реплика, карточка с отметками, сферы. */
+/** Мини-сцена справа на баннере: реплика, карточка товара, сферы. */
 function Scene({ small }: { small?: boolean }) {
   return (
     <div className={small ? 'scene scene--s' : 'scene'} aria-hidden="true">
@@ -19,19 +19,12 @@ function Scene({ small }: { small?: boolean }) {
         <div className="scene__info">
           <p className="scene__price">1 510 ₽</p>
           {!small && <p className="scene__name">TravelMouse / Мышь для ноутбука</p>}
-          <ul className="scene__checks">
-            <li className="ok">
-              <LuCheck /> беспроводная
-            </li>
-            <li className="ok">
-              <LuCheck /> до 3 000 ₽
-            </li>
-            {!small && (
-              <li className="no">
-                <LuX /> не бесшумная
-              </li>
-            )}
-          </ul>
+          <p className="scene__rating">
+            <LuStar /> <b>4,3</b> · 2 082 оценки
+          </p>
+          <span className="scene__btn">
+            <LuShoppingCart /> {small ? '8 дек.' : '8 декабря'}
+          </span>
         </div>
       </div>
     </div>

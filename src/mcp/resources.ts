@@ -7,6 +7,7 @@ export const UI = {
   search: 'ui://shop/search',
   product: 'ui://shop/product',
   cart: 'ui://shop/cart',
+  favorites: 'ui://shop/favorites',
   orders: 'ui://shop/orders',
   order: 'ui://shop/order',
   stats: 'ui://shop/stats',

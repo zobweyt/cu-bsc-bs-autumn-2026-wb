@@ -8,7 +8,7 @@
 // влияет: в JS-строках `\/` === `/`.
 import { mkdir } from 'node:fs/promises';
 
-const views = ['search', 'product', 'cart', 'orders', 'order', 'stats'] as const;
+const views = ['search', 'product', 'cart', 'favorites', 'orders', 'order', 'stats'] as const;
 
 const shell = await Bun.file('src/ui/shell.html').text();
 const rawCss = await Bun.file('src/ui/styles.css').text();
