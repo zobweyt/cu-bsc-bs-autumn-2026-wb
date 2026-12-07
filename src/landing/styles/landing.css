@@ -4857,3 +4857,38 @@ svg,
   .urlfield--labeled .urlfield__row { padding: 10px 10px 10px 14px; }
   .urlfield--labeled .urlfield__url { font-size: 19px; }
 }
+
+/* Аккордеоны: при раскрытии текст проявляется из размытия, при закрытии — уходит в него */
+.qa__a,
+.dev__body {
+  opacity: 0;
+  filter: blur(8px);
+  transition:
+    opacity 0.28s ease,
+    filter 0.28s ease,
+    transform 0.5s var(--ease);
+}
+
+.qa__a {
+  transform: translateY(-6px);
+}
+
+.qa.is-open .qa__a,
+.dev.is-open .dev__body {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  transition:
+    opacity 0.4s ease 0.08s,
+    filter 0.45s ease 0.08s,
+    transform 0.5s var(--ease) 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa__a,
+  .dev__body {
+    filter: none;
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+}
